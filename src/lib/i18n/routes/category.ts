@@ -1,0 +1,1 @@
+export const I18N_STOREFRONT_ROUTE = '/c/[...slug]' as const;

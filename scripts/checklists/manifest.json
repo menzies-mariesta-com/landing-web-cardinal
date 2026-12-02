@@ -1,0 +1,331 @@
+{
+	"UXS": {
+		"pillar": "storefront-ux",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "s",
+		"routeKey": "storefrontRoutes",
+		"checks": [
+			{ "slug": "mobile-layout", "title": "{{name}}: polish mobile layout and touch targets" },
+			{ "slug": "empty-state", "title": "{{name}}: design meaningful empty states" },
+			{ "slug": "loading-skeleton", "title": "{{name}}: add loading skeletons for slow data" },
+			{ "slug": "error-recovery", "title": "{{name}}: surface actionable errors with retry" },
+			{ "slug": "focus-order", "title": "{{name}}: verify keyboard focus order" },
+			{ "slug": "breadcrumb", "title": "{{name}}: add or refine breadcrumbs" },
+			{ "slug": "cta-hierarchy", "title": "{{name}}: clarify primary vs secondary CTAs" },
+			{ "slug": "image-fallback", "title": "{{name}}: improve image fallbacks and alt text" },
+			{ "slug": "currency-display", "title": "{{name}}: verify USD/MMK display consistency" },
+			{ "slug": "trust-signals", "title": "{{name}}: add trust cues (returns, contact)" },
+			{ "slug": "sticky-cart", "title": "{{name}}: expose cart count persistently where useful" },
+			{ "slug": "reduce-cls", "title": "{{name}}: reserve space to reduce layout shift" },
+			{ "slug": "form-labels", "title": "{{name}}: associate labels with all inputs" },
+			{ "slug": "inline-validation", "title": "{{name}}: inline validation before submit" },
+			{ "slug": "offline-hint", "title": "{{name}}: hint when network is unavailable" }
+		]
+	},
+	"UXA": {
+		"pillar": "account-ux",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "s",
+		"routeKey": "accountRoutes",
+		"checks": [
+			{ "slug": "nav-clarity", "title": "{{name}}: clarify account section navigation" },
+			{ "slug": "status-badges", "title": "{{name}}: readable order/payment status badges" },
+			{ "slug": "pagination", "title": "{{name}}: paginate long lists" },
+			{ "slug": "confirm-destructive", "title": "{{name}}: confirm destructive actions" },
+			{ "slug": "email-prefs", "title": "{{name}}: transactional email preferences" },
+			{ "slug": "session-feedback", "title": "{{name}}: show session expiry warnings" },
+			{ "slug": "address-validation", "title": "{{name}}: validate MM address fields" },
+			{ "slug": "wishlist-stock", "title": "{{name}}: indicate out-of-stock on wishlist" },
+			{ "slug": "print-friendly", "title": "{{name}}: print styles where applicable" },
+			{ "slug": "mobile-nav", "title": "{{name}}: mobile-friendly account nav" }
+		]
+	},
+	"UXA-auth": {
+		"pillar": "account-ux",
+		"prefix": "UXA",
+		"defaultPriority": "P1",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "m",
+		"routeKey": "authRoutes",
+		"checks": [
+			{ "slug": "otp-ux", "title": "{{name}}: OTP input UX and resend cooldown" },
+			{ "slug": "oauth-errors", "title": "{{name}}: friendly OAuth error messages" },
+			{ "slug": "2fa-recovery", "title": "{{name}}: document 2FA recovery path" },
+			{ "slug": "rate-limit-ui", "title": "{{name}}: show rate-limit message to user" },
+			{ "slug": "csrf-safe", "title": "{{name}}: confirm CSRF-safe auth flows" }
+		]
+	},
+	"CHK": {
+		"pillar": "checkout",
+		"defaultPriority": "P1",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "m",
+		"routeKey": "journeys",
+		"checks": [
+			{ "slug": "stock-hold", "title": "{{name}}: stock holds through placement" },
+			{ "slug": "coupon-edge", "title": "{{name}}: coupon edge cases and stacking rules" },
+			{ "slug": "shipping-quote", "title": "{{name}}: shipping quote accuracy" },
+			{ "slug": "address-mm", "title": "{{name}}: Myanmar address normalization" },
+			{ "slug": "guest-email", "title": "{{name}}: guest email verification optional flow" },
+			{ "slug": "bank-instructions", "title": "{{name}}: bank transfer instructions copy" },
+			{ "slug": "cod-fee", "title": "{{name}}: COD fee disclosure if applicable" },
+			{ "slug": "order-summary", "title": "{{name}}: sticky order summary on checkout" },
+			{ "slug": "abandoned-cart", "title": "{{name}}: abandoned cart email (regional)" },
+			{ "slug": "multi-currency", "title": "{{name}}: multi-currency totals (regional)", "horizon": "regional" },
+			{ "slug": "tax-line", "title": "{{name}}: tax line item (regional)", "horizon": "regional" },
+			{ "slug": "psp-integration", "title": "{{name}}: card PSP integration (regional)", "horizon": "regional" }
+		]
+	},
+	"ADM": {
+		"pillar": "admin-ux",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "s",
+		"routeKey": "adminRoutes",
+		"checks": [
+			{ "slug": "bulk-actions", "title": "{{name}}: bulk actions where applicable" },
+			{ "slug": "filters", "title": "{{name}}: filters and search within admin" },
+			{ "slug": "audit-trail", "title": "{{name}}: show who changed what" },
+			{ "slug": "keyboard", "title": "{{name}}: keyboard shortcuts for power users" },
+			{ "slug": "confirm-money", "title": "{{name}}: confirm dialogs on money actions" },
+			{ "slug": "empty-queue", "title": "{{name}}: empty queue states with links" },
+			{ "slug": "responsive-table", "title": "{{name}}: responsive data tables" },
+			{ "slug": "export-csv", "title": "{{name}}: export list to CSV" },
+			{ "slug": "print-preview", "title": "{{name}}: print preview before print" },
+			{ "slug": "permission-hint", "title": "{{name}}: explain missing permission" },
+			{ "slug": "undo-soft", "title": "{{name}}: undo for reversible edits" },
+			{ "slug": "datetime-local", "title": "{{name}}: locale-aware dates in admin" },
+			{ "slug": "sticky-save", "title": "{{name}}: sticky save bar on long forms" },
+			{ "slug": "image-upload-progress", "title": "{{name}}: upload progress for media" }
+		]
+	},
+	"BUS": {
+		"pillar": "business",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "m",
+		"routeKey": "orderStatuses",
+		"checks": [
+			{ "slug": "transition-doc", "title": "Order status {{name}}: document allowed transitions" },
+			{ "slug": "customer-email", "title": "Order status {{name}}: customer email on entry" },
+			{ "slug": "admin-sla", "title": "Order status {{name}}: SLA timer in admin queue" },
+			{ "slug": "inventory-sync", "title": "Order status {{name}}: inventory ledger consistency" },
+			{ "slug": "reporting", "title": "Order status {{name}}: included in revenue reports" },
+			{ "slug": "webhook", "title": "Order status {{name}}: outbound webhook hook (regional)", "horizon": "regional" }
+		]
+	},
+	"BUS-journey": {
+		"pillar": "business",
+		"prefix": "BUS",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "l",
+		"routeKey": "journeys",
+		"checks": [
+			{ "slug": "e2e-spec", "title": "Journey {{name}}: automated e2e or integration spec" },
+			{ "slug": "runbook", "title": "Journey {{name}}: ops runbook for support" },
+			{ "slug": "metrics", "title": "Journey {{name}}: funnel metric event" }
+		]
+	},
+	"SEC": {
+		"pillar": "security",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "m",
+		"routeKey": "apiRoutes",
+		"checks": [
+			{ "slug": "authz", "title": "API {{name}}: authorization reviewed" },
+			{ "slug": "input-validate", "title": "API {{name}}: input validation with zod" },
+			{ "slug": "rate-limit", "title": "API {{name}}: rate limiting" },
+			{ "slug": "no-leak", "title": "API {{name}}: errors do not leak internals" },
+			{ "slug": "cors", "title": "API {{name}}: CORS policy explicit" },
+			{ "slug": "idempotency", "title": "API {{name}}: idempotent retries where needed" },
+			{ "slug": "audit-log", "title": "API {{name}}: security audit log entry" },
+			{ "slug": "size-limit", "title": "API {{name}}: request size limits" }
+		]
+	},
+	"SEC-perm": {
+		"pillar": "security",
+		"prefix": "SEC",
+		"defaultPriority": "P1",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "s",
+		"routeKey": "adminPermissions",
+		"checks": [
+			{ "slug": "server-enforce", "title": "Permission {{name}}: enforced on server actions" },
+			{ "slug": "ui-gate", "title": "Permission {{name}}: AdminIfCan hides UI" }
+		]
+	},
+	"INF": {
+		"pillar": "infra",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "m",
+		"staticSurfaces": [
+			"neon-branch",
+			"netlify-deploy",
+			"object-storage",
+			"better-auth",
+			"env-secrets",
+			"drizzle-migrate",
+			"preview-deploys",
+			"backup-restore",
+			"observability",
+			"cdn-cache"
+		],
+		"checks": [
+			{ "slug": "runbook", "title": "Infra {{name}}: operations runbook" },
+			{ "slug": "alerting", "title": "Infra {{name}}: alert on failure" },
+			{ "slug": "staging-parity", "title": "Infra {{name}}: staging parity with prod" },
+			{ "slug": "cost-review", "title": "Infra {{name}}: monthly cost review" },
+			{ "slug": "dr-test", "title": "Infra {{name}}: disaster recovery test" }
+		]
+	},
+	"DAT": {
+		"pillar": "data",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "s",
+		"routeKey": "dbTables",
+		"checks": [
+			{ "slug": "index", "title": "Table {{name}}: indexes for hot queries" },
+			{ "slug": "fk", "title": "Table {{name}}: foreign keys and onDelete reviewed" },
+			{ "slug": "seed", "title": "Table {{name}}: seed data for dev" },
+			{ "slug": "migration", "title": "Table {{name}}: versioned migration exists" },
+			{ "slug": "retention", "title": "Table {{name}}: retention policy documented" },
+			{ "slug": "pii", "title": "Table {{name}}: PII fields classified" }
+		]
+	},
+	"PRF": {
+		"pillar": "perf",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "s",
+		"routeKey": "storefrontRoutes",
+		"checks": [
+			{ "slug": "lcp", "title": "{{name}}: LCP under budget on 3G" },
+			{ "slug": "img-enhanced", "title": "{{name}}: use enhanced-img for heroes" },
+			{ "slug": "lazy-below", "title": "{{name}}: lazy load below-fold media" },
+			{ "slug": "prefetch", "title": "{{name}}: prefetch likely next navigation" },
+			{ "slug": "a11y-axe", "title": "{{name}}: axe scan passes critical rules" },
+			{ "slug": "seo-meta", "title": "{{name}}: title and meta description" },
+			{ "slug": "og-tags", "title": "{{name}}: Open Graph tags" },
+			{ "slug": "structured-data", "title": "{{name}}: JSON-LD for products where relevant" },
+			{ "slug": "reduce-js", "title": "{{name}}: defer non-critical JS" },
+			{ "slug": "cache-headers", "title": "{{name}}: appropriate cache headers" }
+		]
+	},
+	"I18": {
+		"pillar": "i18n",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "s",
+		"routeKey": "storefrontRoutes",
+		"checks": [
+			{ "slug": "paraglide", "title": "{{name}}: user-visible strings in Paraglide" },
+			{ "slug": "my-locale", "title": "{{name}}: Burmese (my) translations complete" },
+			{ "slug": "rtl-ready", "title": "{{name}}: dir attribute respected in layout" },
+			{ "slug": "number-format", "title": "{{name}}: locale number and currency format" },
+			{ "slug": "hreflang", "title": "{{name}}: hreflang alternate links" }
+		]
+	},
+	"TST": {
+		"pillar": "testing",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "m",
+		"routeKey": "storefrontRoutes",
+		"checks": [
+			{ "slug": "unit-load", "title": "{{name}}: unit test for load function logic" },
+			{ "slug": "action-test", "title": "{{name}}: test form actions where present" },
+			{ "slug": "a11y-e2e", "title": "{{name}}: Playwright a11y smoke" },
+			{ "slug": "visual-reg", "title": "{{name}}: visual regression snapshot (later)", "horizon": "later" }
+		]
+	},
+	"GRO": {
+		"pillar": "growth",
+		"defaultPriority": "P3",
+		"defaultHorizon": "later",
+		"defaultEffort": "l",
+		"staticSurfaces": [
+			"reviews-social-proof",
+			"newsletter",
+			"referral",
+			"loyalty-points",
+			"ab-testing",
+			"seo-content",
+			"partnerships",
+			"marketplace-feed"
+		],
+		"checks": [
+			{ "slug": "hypothesis", "title": "Growth {{name}}: hypothesis and metric defined" },
+			{ "slug": "privacy", "title": "Growth {{name}}: privacy policy coverage" },
+			{ "slug": "mvp-scope", "title": "Growth {{name}}: defer until post-MVP unless P0" }
+		]
+	},
+	"AUTH": {
+		"pillar": "security",
+		"prefix": "AUTH",
+		"defaultPriority": "P1",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "m",
+		"routeKey": "authRoutes",
+		"checks": [
+			{ "slug": "otp-flow", "title": "Auth {{name}}: OTP send, verify, and resend cooldown" },
+			{ "slug": "oauth-errors", "title": "Auth {{name}}: OAuth failure surfaces safe user message" },
+			{ "slug": "2fa-enroll", "title": "Auth {{name}}: 2FA enrollment and backup codes documented" },
+			{ "slug": "session-revoke", "title": "Auth {{name}}: revoke session invalidates token server-side" },
+			{ "slug": "email-verify", "title": "Auth {{name}}: unverified users gated from sensitive actions" },
+			{ "slug": "password-reset", "title": "Auth {{name}}: reset link single-use and expires" },
+			{ "slug": "account-delete", "title": "Auth {{name}}: delete account requires re-auth" },
+			{ "slug": "rate-limit", "title": "Auth {{name}}: brute-force rate limits on auth endpoints" }
+		]
+	},
+	"AUTHZ": {
+		"pillar": "security",
+		"prefix": "AUTHZ",
+		"defaultPriority": "P1",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "s",
+		"routeKey": "adminPermissions",
+		"checks": [
+			{ "slug": "server-enforce", "title": "Authz {{name}}: enforced on server actions and APIs" },
+			{ "slug": "ui-gate", "title": "Authz {{name}}: AdminIfCan hides controls without permission" },
+			{ "slug": "customer-block", "title": "Authz {{name}}: customer role cannot invoke staff capability" },
+			{ "slug": "audit-on-deny", "title": "Authz {{name}}: denied admin access logged when sensitive" }
+		]
+	},
+	"HOME": {
+		"pillar": "storefront-ux",
+		"prefix": "HOME",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "m",
+		"routeKey": "homeSections",
+		"checks": [
+			{ "slug": "merch-slot", "title": "Homepage {{name}}: merchandising slot configurable in admin" },
+			{ "slug": "empty-fallback", "title": "Homepage {{name}}: graceful empty state when no data" },
+			{ "slug": "analytics", "title": "Homepage {{name}}: impression or click analytics event" },
+			{ "slug": "responsive", "title": "Homepage {{name}}: layout polished on mobile and desktop" },
+			{ "slug": "perf-budget", "title": "Homepage {{name}}: does not regress LCP budget" },
+			{ "slug": "editorial", "title": "Homepage {{name}}: editorial or hero video slot spec (when shipped)" }
+		]
+	},
+	"UXS-home": {
+		"pillar": "storefront-ux",
+		"prefix": "UXS",
+		"defaultPriority": "P2",
+		"defaultHorizon": "mvp_my",
+		"defaultEffort": "s",
+		"staticSurfaces": ["/"],
+		"checks": [
+			{ "slug": "hero-hierarchy", "title": "Home: hero clarifies primary category CTA" },
+			{ "slug": "lineage-discovery", "title": "Home: lineage tags link to filtered search" },
+			{ "slug": "trust-above-fold", "title": "Home: trust signals visible without scroll on common viewports" },
+			{ "slug": "syndicated-reviews", "title": "Home: syndicated reviews link to PDP" },
+			{ "slug": "flash-urgency", "title": "Home: flash sale window shows end time when active" }
+		]
+	}
+}

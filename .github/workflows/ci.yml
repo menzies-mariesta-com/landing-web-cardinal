@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm run test:unit -- --run
+      - run: npm run verify:business
+      - run: npm run verify:admin-ux
+      - run: npm run verify:storefront-perf
+      - run: npm run verify:storefront-i18n
+      - run: npm run verify:storefront-testing
+      - run: npm run backlog:regen && npm run backlog:validate
+
+  security-zap:
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Preview server
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:4173/ >/dev/null 2>&1 && break
+            sleep 2
+          done
+      - name: OWASP ZAP baseline
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: 'http://127.0.0.1:4173'
+          cmd_options: '-a'
+        continue-on-error: true
+
+  e2e-smoke:
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Sync schema for e2e
+        run: npm run db:push:ci
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: npm run test:e2e:smoke
+        env:
+          CI: 'true'
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+
+  e2e-cod:
+    runs-on: ubuntu-latest
+    needs: quality
+    # Secrets cannot be referenced in job `if`; gate with a repo/org variable instead.
+    if: ${{ vars.COD_E2E == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Sync schema for COD e2e
+        run: npm run db:push:ci
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: npm run test:e2e:cod
+        env:
+          CI: 'true'
+          E2E_SEED: '1'
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          ORIGIN: 'http://127.0.0.1:4173'
+          BOOTSTRAP_ADMIN_EMAIL: ${{ vars.BOOTSTRAP_ADMIN_EMAIL }}

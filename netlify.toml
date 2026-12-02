@@ -1,0 +1,31 @@
+# Cardinal Netlify deploy (see docs/infra/netlify-deploy.md).
+# HTML responses also get CSP/HSTS from src/lib/server/http/security-headers.ts at runtime.
+
+[build]
+  command = "npm run build"
+  publish = ".netlify"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[context.deploy-preview]
+  command = "npm run build:preview"
+
+[context.production]
+  command = "npm run build"
+
+# Static/asset responses: baseline headers. Dynamic HTML CSP is applied in SvelteKit hooks.
+[[headers]]
+  for = "/api/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    # STRP / HSTS on the TLS edge for production hostnames (preview hosts omit this block).
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"

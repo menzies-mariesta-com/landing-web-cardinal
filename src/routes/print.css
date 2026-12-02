@@ -1,0 +1,43 @@
+@media print {
+	body.print-a4,
+	body.print-thermal-80,
+	body.print-label-4x6,
+	body.print-label-2x1 {
+		background: #fff;
+		print-color-adjust: exact;
+	}
+}
+
+@page print-a4 {
+	size: A4;
+	margin: 12mm;
+}
+@page print-thermal {
+	size: 80mm auto;
+	margin: 2mm;
+}
+@page print-4x6 {
+	size: 4in 6in;
+	margin: 0.15in;
+}
+@page print-2x1 {
+	size: 2in 1in;
+	margin: 0.08in;
+}
+
+@media print {
+	body.print-a4 .print-surface {
+		page: print-a4;
+	}
+	body.print-thermal-80 .print-surface {
+		page: print-thermal;
+	}
+	body.print-label-4x6 .print-surface,
+	body.print-label-4x6 .label-sheet {
+		page: print-4x6;
+	}
+	body.print-label-2x1 .print-surface,
+	body.print-label-2x1 .label-sheet {
+		page: print-2x1;
+	}
+}

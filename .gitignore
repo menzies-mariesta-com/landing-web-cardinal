@@ -1,0 +1,66 @@
+# Dependencies
+node_modules
+
+# Build & framework output
+.output
+.vercel
+.netlify
+.wrangler
+.cloudflare
+/.svelte-kit
+/build
+dist
+
+# Bundler / tooling caches
+.vite
+.turbo
+.cache
+*.tsbuildinfo
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Tests & coverage
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Local platform / vendor state (regenerated locally)
+.neon
+project.inlang/cache/
+
+# Generated i18n (rebuilt from messages/ via Paraglide)
+src/lib/paraglide
+
+# IDE & agent workspaces (not application source)
+.cursor/
+.claude/
+.vscode/
+
+# Generated backlog / roadmap (regen via npm run backlog:*)
+docs/*
+
+# Scratch / non-app entrypoints
+hello.ts
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+AGENTS.md

@@ -1,0 +1,1 @@
+CREATE INDEX "order_line_order_idx" ON "order_line" USING btree ("order_id");

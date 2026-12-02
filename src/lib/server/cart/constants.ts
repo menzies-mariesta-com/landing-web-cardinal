@@ -1,0 +1,1 @@
+export const GUEST_CART_COOKIE = 'cardinal_guest_cart';

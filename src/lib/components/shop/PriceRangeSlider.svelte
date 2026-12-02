@@ -1,0 +1,135 @@
+<script lang="ts">
+	import type { ShopDisplayCurrency } from '#lib/domain/currency.ts';
+	import { displayCurrencyLabel, kyatsToUsdCents, usdCentsToDisplayMajor } from '#lib/currency/money.ts';
+
+	let {
+		systemMinCents,
+		systemMaxCents,
+		displayCurrency,
+		usdToMmk,
+		valueMinCents = $bindable<number | undefined>(),
+		valueMaxCents = $bindable<number | undefined>()
+	}: {
+		systemMinCents: number;
+		systemMaxCents: number;
+		displayCurrency: ShopDisplayCurrency;
+		usdToMmk: number;
+		valueMinCents?: number;
+		valueMaxCents?: number;
+	} = $props();
+
+	const floor = $derived(Math.floor(usdCentsToDisplayMajor(systemMinCents, displayCurrency, usdToMmk)));
+	const ceiling = $derived(
+		Math.ceil(usdCentsToDisplayMajor(systemMaxCents, displayCurrency, usdToMmk)) || floor + 1
+	);
+
+	let minVal = $state(0);
+	let maxVal = $state(0);
+
+	$effect.pre(() => {
+		minVal =
+			valueMinCents !== undefined
+				? Math.floor(usdCentsToDisplayMajor(valueMinCents, displayCurrency, usdToMmk))
+				: floor;
+		maxVal =
+			valueMaxCents !== undefined
+				? Math.ceil(usdCentsToDisplayMajor(valueMaxCents, displayCurrency, usdToMmk))
+				: ceiling;
+	});
+
+	const rangePct = $derived(
+		ceiling === floor ? 100 : ((maxVal - minVal) / (ceiling - floor)) * 100
+	);
+	const minPct = $derived(ceiling === floor ? 0 : ((minVal - floor) / (ceiling - floor)) * 100);
+
+	const unit = $derived(displayCurrencyLabel(displayCurrency));
+
+	function displayMajorToUsdCentsLocal(amount: number): number {
+		if (displayCurrency === 'MMK') return kyatsToUsdCents(amount, usdToMmk);
+		return Math.round(amount * 100);
+	}
+
+	function clamp() {
+		if (minVal > maxVal) {
+			const t = minVal;
+			minVal = maxVal;
+			maxVal = t;
+		}
+		minVal = Math.max(floor, Math.min(ceiling, minVal));
+		maxVal = Math.max(floor, Math.min(ceiling, maxVal));
+		valueMinCents = minVal === floor ? undefined : displayMajorToUsdCentsLocal(minVal);
+		valueMaxCents = maxVal === ceiling ? undefined : displayMajorToUsdCentsLocal(maxVal);
+	}
+
+	function onMinInput(e: Event) {
+		minVal = Number((e.currentTarget as HTMLInputElement).value);
+		clamp();
+	}
+	function onMaxInput(e: Event) {
+		maxVal = Number((e.currentTarget as HTMLInputElement).value);
+		clamp();
+	}
+</script>
+
+<div class="space-y-3">
+	<div class="flex justify-between text-xs font-medium text-ink">
+		<span>{minVal.toLocaleString()} {unit}</span>
+		<span>{maxVal.toLocaleString()} {unit}</span>
+	</div>
+	<div class="relative h-8">
+		<div class="absolute top-1/2 h-1 w-full -translate-y-1/2 rounded-full bg-border"></div>
+		<div
+			class="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-brand"
+			style={`left:${minPct}%;width:${rangePct}%`}
+		></div>
+		<input
+			class="range-thumb absolute inset-x-0 top-0 z-10 w-full appearance-none bg-transparent"
+			type="range"
+			min={floor}
+			max={ceiling}
+			step="1"
+			value={minVal}
+			aria-label="Minimum price"
+			oninput={onMinInput}
+		/>
+		<input
+			class="range-thumb absolute inset-x-0 top-0 z-20 w-full appearance-none bg-transparent"
+			type="range"
+			min={floor}
+			max={ceiling}
+			step="1"
+			value={maxVal}
+			aria-label="Maximum price"
+			oninput={onMaxInput}
+		/>
+	</div>
+	<p class="text-[11px] text-ink-muted">
+		Range across active listings: {floor.toLocaleString()} – {ceiling.toLocaleString()} {unit}
+		<span class="block">Catalog base currency: USD</span>
+	</p>
+</div>
+
+<style>
+	.range-thumb {
+		height: 2rem;
+		pointer-events: none;
+	}
+	.range-thumb::-webkit-slider-thumb {
+		pointer-events: auto;
+		appearance: none;
+		height: 1.125rem;
+		width: 1.125rem;
+		border-radius: 9999px;
+		border: 2px solid var(--color-brand, #b91c1c);
+		background: white;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+	}
+	.range-thumb::-moz-range-thumb {
+		pointer-events: auto;
+		height: 1.125rem;
+		width: 1.125rem;
+		border-radius: 9999px;
+		border: 2px solid var(--color-brand, #b91c1c);
+		background: white;
+	}
+</style>

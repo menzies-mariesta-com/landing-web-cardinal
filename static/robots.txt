@@ -1,0 +1,75 @@
+# Cardinal — robes for search engines, not backroom passes.
+# Public storefront: welcome. Carts, accounts, admin, and APIs: thank you, next.
+
+# --- Classic crawlers (search indexing) ---
+User-agent: *
+Allow: /
+Allow: /p/
+Allow: /c/
+Allow: /search
+Allow: /about
+Allow: /contact
+Allow: /returns
+
+# Staff-only, wallets, and machinery
+Disallow: /admin/
+Disallow: /account/
+Disallow: /api/
+Disallow: /checkout/
+Disallow: /cart/
+Disallow: /compare/
+
+# Identity, tokens, and one-off links
+Disallow: /login/
+Disallow: /logout/
+Disallow: /forgot-password/
+Disallow: /verify-email/
+Disallow: /invite/
+Disallow: /orders/track
+
+# Demos and dress rehearsals (print routes live under /admin/ and /account/)
+Disallow: /demo/
+
+# --- AI training & bulk harvesters (no free stock catalog) ---
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+# --- Aggressive scrapers (full deny) ---
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+# Sitemap: replace with your canonical origin in production if your host requires absolute URLs.
+Sitemap: /sitemap.xml

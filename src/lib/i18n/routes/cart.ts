@@ -1,0 +1,1 @@
+export const I18N_STOREFRONT_ROUTE = '/cart' as const;

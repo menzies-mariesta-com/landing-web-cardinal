@@ -1,0 +1,135 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+@theme {
+	--color-brand: #cf7157;
+	--color-brand-hover: #b85a42;
+	--color-brand-soft: #fdf5f2;
+	--color-ink: #0f1111;
+	--color-ink-muted: #565959;
+	--color-surface: #ffffff;
+	--color-surface-muted: #f7fafa;
+	--color-border: #d5d9d9;
+	--color-header-sub: #37475a;
+	--font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+@layer base {
+	html {
+		color-scheme: light;
+		overflow-x: clip;
+		max-width: 100%;
+		overscroll-behavior: none;
+		scroll-padding-top: 1rem;
+	}
+	body {
+		@apply bg-surface-muted text-ink antialiased;
+		overflow-x: clip;
+		max-width: 100%;
+		overscroll-behavior: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+	@media (forced-colors: active) {
+		.c-btn-primary,
+		.c-btn-secondary {
+			border: 2px solid ButtonText;
+		}
+	}
+	a {
+		@apply text-brand hover:text-brand-hover hover:underline;
+	}
+}
+
+@layer components {
+	.c-container {
+		@apply mx-auto w-full min-w-0 max-w-[1500px] px-4;
+	}
+	.c-btn {
+		@apply inline-flex cursor-pointer items-center justify-center rounded-sm border text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:opacity-50;
+	}
+	.c-btn-primary {
+		@apply inline-flex cursor-pointer items-center justify-center rounded-sm border border-transparent bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:opacity-50;
+	}
+	.c-btn-secondary {
+		@apply inline-flex cursor-pointer items-center justify-center rounded-sm border border-border bg-surface px-4 py-2 text-sm font-medium text-ink shadow-sm transition hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:opacity-50;
+	}
+	.c-btn-ghost {
+		@apply inline-flex cursor-pointer items-center justify-center rounded-sm border border-transparent bg-transparent px-2 py-1 text-sm font-medium text-ink transition hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:opacity-50;
+	}
+	.c-btn-sm {
+		@apply px-3 py-1.5 text-xs;
+	}
+	.c-input {
+		@apply w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-ink shadow-inner placeholder:text-ink-muted focus:border-brand focus:ring-1 focus:ring-brand/30 focus:outline-none;
+	}
+	.c-select {
+		@apply w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-ink shadow-inner placeholder:text-ink-muted focus:border-brand focus:ring-1 focus:ring-brand/30 focus:outline-none;
+	}
+	.c-card {
+		@apply rounded-sm border border-border bg-surface shadow-sm;
+	}
+	.c-badge {
+		@apply inline-flex rounded-sm bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand;
+	}
+	.c-table {
+		@apply w-full border-collapse text-left text-sm;
+	}
+	.c-table th {
+		@apply border-b border-border bg-surface-muted px-3 py-2 font-semibold text-ink;
+	}
+	.c-table td {
+		@apply border-b border-border px-3 py-2;
+	}
+	.c-touch {
+		@apply min-h-11 sm:min-h-0;
+	}
+	.storefront-ux :is(button.c-btn-primary, button.c-btn-secondary, a.c-btn-primary, a.c-btn-secondary) {
+		@apply max-sm:min-h-11;
+	}
+	.account-ux :is(button.c-btn-primary, button.c-btn-secondary, a.c-btn-primary, a.c-btn-secondary) {
+		@apply max-sm:min-h-11;
+	}
+}
+
+@media print {
+	.account-ux nav,
+	.account-ux .account-mobile-nav,
+	.account-ux [data-uxa-feature='email-prefs'],
+	.account-ux form[action='/logout'] {
+		display: none !important;
+	}
+	.account-ux .c-card {
+		box-shadow: none;
+		border-color: #ccc;
+	}
+}
+
+.skip-to-main {
+	position: absolute;
+	left: -9999px;
+	top: 0;
+	z-index: 1000;
+	padding: 0.75rem 1rem;
+	background: var(--color-surface);
+	color: var(--color-ink);
+	border: 2px solid var(--color-brand);
+	border-radius: 0.125rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+.skip-to-main:focus {
+	left: 0.5rem;
+	top: 0.5rem;
+	outline: 2px solid var(--color-brand);
+	outline-offset: 2px;
+}
