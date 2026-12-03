@@ -7,6 +7,10 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Secrets scan: NEON_BRANCH from `neon env pull` is unused here (app uses NEON_BRANCH_ID) and is often the
+  # literal string "production", which appears throughout docs and source. ORIGIN is the public site URL and is
+  # inlined into server bundles at build time — it must not be marked as a "secret" env var in Netlify.
+  SECRETS_SCAN_OMIT_KEYS = "NEON_BRANCH,ORIGIN"
 
 [context.deploy-preview]
   command = "npm run build:preview"

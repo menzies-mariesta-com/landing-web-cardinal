@@ -85,6 +85,14 @@ Production builds use `npm run build` and publish the Netlify adapter output (se
 
 Set production environment variables in the Netlify UI; never commit `.env` files.
 
+For deploys to pass Netlify [secret scanning](https://docs.netlify.com/build/environment-variables/secrets-controller/):
+
+- Set `ORIGIN` to your live site URL (for example `https://your-site.netlify.app`), not `http://localhost:5173`.
+- Do not mark `ORIGIN` as a secret — it is public and is embedded in server build output.
+- Drop `NEON_BRANCH` from Netlify if you added it via Neon CLI pull; this app only uses `NEON_BRANCH_ID` and `NEON_FUNCTION_HOST_SUFFIX`. If you keep it, leave it unmarked as secret (the value is often `production`, which matches normal English in the repo).
+
+`netlify.toml` sets `SECRETS_SCAN_OMIT_KEYS` for `NEON_BRANCH` and `ORIGIN` as a safeguard when those keys are still present.
+
 ## License
 
 Private (`package.json` → `"private": true`).
