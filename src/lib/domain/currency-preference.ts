@@ -1,4 +1,4 @@
-import { SETTING_FEATURE_MULTI_CURRENCY } from '#lib/domain/settings-keys.ts';
+import { SETTING_FEATURE_MULTI_CURRENCY, isSettingEnabled } from '#lib/domain/settings-keys.ts';
 import type { ShopDisplayCurrency } from '#lib/domain/currency.ts';
 
 export type CurrencyPreferenceGate = {
@@ -20,7 +20,7 @@ export function assertDisplayCurrencyAllowed(gate: CurrencyPreferenceGate):
 }
 
 export function multiCurrencyFlagFromSetting(raw: string | undefined | null): boolean {
-	return (raw ?? '0') === '1';
+	return isSettingEnabled(raw);
 }
 
 export const CURRENCY_PREFERENCE_SETTING = SETTING_FEATURE_MULTI_CURRENCY;

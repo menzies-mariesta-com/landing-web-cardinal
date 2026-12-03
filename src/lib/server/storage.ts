@@ -15,7 +15,7 @@ function s3Client(): S3Client {
 		!AWS_ENDPOINT_URL_S3 ||
 		!AWS_REGION
 	) {
-		throw new Error('Neon Object Storage env vars are not set');
+		throw new Error('Object storage is not configured');
 	}
 
 	return new S3Client({
@@ -25,8 +25,15 @@ function s3Client(): S3Client {
 		credentials: {
 			accessKeyId: AWS_ACCESS_KEY_ID,
 			secretAccessKey: AWS_SECRET_ACCESS_KEY
-		}
+		},
+		// Browser PUTs via presigned URLs cannot send SDK checksum headers/query params.
+		requestChecksumCalculation: 'WHEN_REQUIRED',
+		responseChecksumValidation: 'WHEN_REQUIRED'
 	});
+}
+
+export function createS3Client(): S3Client {
+	return s3Client();
 }
 
 export async function putProbeObject(key: string, body: string): Promise<void> {

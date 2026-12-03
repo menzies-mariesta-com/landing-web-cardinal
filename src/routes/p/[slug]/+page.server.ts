@@ -23,6 +23,7 @@ import {
 import { listActiveFlashSales } from '#lib/server/shop/flash-sales.ts';
 import { preferencesAllowed } from '#lib/domain/shop-cookies.ts';
 import { verifyProductPreviewToken } from '#lib/server/admin/preview-tokens.ts';
+import { catalogMinorToDisplayMajorString } from '#lib/currency/money.ts';
 
 export const load: PageServerLoad = async ({ params, url, parent, cookies }) => {
 	const layout = await parent();
@@ -88,10 +89,12 @@ export const load: PageServerLoad = async ({ params, url, parent, cookies }) => 
 	}
 	const minPrice = Math.min(...detail.variants.map((v) => v.priceCents));
 	const jsonPriceCurrency = layout.displayCurrency;
-	const jsonPriceAmount =
-		layout.displayCurrency === 'MMK'
-			? ((minPrice / 100) * layout.usdToMmk).toFixed(0)
-			: (minPrice / 100).toFixed(2);
+	const jsonPriceAmount = catalogMinorToDisplayMajorString(
+		minPrice,
+		layout.displayCurrency,
+		layout.catalogBaseCurrency,
+		layout.usdToMmk
+	);
 	const jsonLd = {
 		'@context': 'https://schema.org',
 		'@type': 'Product',

@@ -3,7 +3,7 @@ import type { PageServerLoad } from './$types';
 import { db } from '#lib/server/db/index.ts';
 import * as s from '#lib/server/db/schema';
 import { inArray } from 'drizzle-orm';
-import { CATALOG_BASE_CURRENCY } from '#lib/domain/currency.ts';
+import { getCatalogBaseCurrency } from '#lib/server/currency/catalog-base.ts';
 import { PRINT_DOCUMENTS, resolvePrintProfile } from '#lib/print/registry.ts';
 import { getStoreSettings } from '#lib/server/settings/index.ts';
 import { requireAdminPermission } from '#lib/server/admin/guards.ts';
@@ -29,11 +29,13 @@ export const load: PageServerLoad = async (event) => {
 	const doc = PRINT_DOCUMENTS['sku-label'];
 	const profileId = resolvePrintProfile(doc, event.url.searchParams.get('profile'));
 
+	const currency = await getCatalogBaseCurrency();
+
 	return {
 		doc,
 		profileId,
 		storeName: settings.store_name ?? 'Cardinal',
-		currency: CATALOG_BASE_CURRENCY,
+		currency,
 		rows: variants.map((v) => ({
 			sku: v.sku,
 			title: titleByProduct[v.productId] ?? v.sku,

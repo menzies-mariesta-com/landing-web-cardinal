@@ -15,6 +15,7 @@ describe('ROUTE_SECURITY_PROFILES', () => {
 	it('covers every listed shop API route in the security section', () => {
 		const ids = Object.keys(ROUTE_SECURITY_PROFILES);
 		expect(ids).toContain('api.upload.presign');
+		expect(ids).toContain('api.upload.blob');
 		expect(ids).toContain('api.stripe.webhook');
 		expect(ids.length).toBeGreaterThanOrEqual(14);
 	});

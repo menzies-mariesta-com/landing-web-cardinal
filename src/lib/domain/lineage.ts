@@ -4,7 +4,7 @@ import type { LineageTag } from '#lib/domain/enums.ts';
 export const LINEAGE_TAG_LABELS: Record<LineageTag, string> = {
 	relic: 'Retail',
 	archive: 'Second',
-	genesis: 'Self-manufacture'
+	genesis: 'Cardinal'
 };
 
 /** One line each — search blurb and badge tooltips. */

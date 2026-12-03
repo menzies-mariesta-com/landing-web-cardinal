@@ -22,24 +22,31 @@
 	);
 </script>
 
-<a href={`/p/${product.slug}`} class="group flex h-full flex-col overflow-hidden rounded-sm border border-border bg-surface no-underline hover:no-underline hover:shadow-md">
-	<div class="aspect-square min-h-[9rem] bg-surface-muted p-4">
+<a
+	href={`/p/${product.slug}`}
+	class="group flex h-full flex-col overflow-hidden rounded-sm border border-border bg-surface no-underline hover:no-underline hover:shadow-sm"
+>
+	<div class="aspect-square bg-surface-muted p-2 sm:p-2.5">
 		<StorefrontImage
 			src={imageUrl}
 			alt={product.title}
 			class="h-full w-full object-contain transition group-hover:scale-[1.02]"
 		/>
 	</div>
-	<div class="flex flex-1 flex-col gap-1.5 p-3">
-		<span class="c-badge w-fit" title={lineageTitle} aria-label={`Lineage: ${lineageLabel}`}>{lineageLabel}</span>
-		<h3 class="line-clamp-2 text-sm text-ink group-hover:text-brand">{product.title}</h3>
+	<div class="flex flex-1 flex-col gap-1 p-2 sm:p-2.5">
+		<span
+			class="c-badge w-fit px-1.5 py-0 text-[10px] leading-tight sm:text-[11px]"
+			title={lineageTitle}
+			aria-label={`Lineage: ${lineageLabel}`}>{lineageLabel}</span
+		>
+		<h3 class="line-clamp-2 text-xs leading-snug text-ink group-hover:text-brand sm:text-[13px]">{product.title}</h3>
 		{#if product.reviewCount > 0}
-			<div class="flex items-center gap-1 text-xs text-ink-muted">
+			<div class="flex items-center gap-0.5 text-[10px] text-ink-muted sm:text-xs">
 				<StarRating value={product.avgRating} />
 				<span>({product.reviewCount})</span>
 			</div>
 		{/if}
-		<p class="mt-auto text-lg font-medium text-ink">
+		<p class="mt-auto text-sm font-medium text-ink sm:text-base">
 			<Price cents={minPriceCents} />
 		</p>
 	</div>

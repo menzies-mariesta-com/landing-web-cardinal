@@ -8,7 +8,6 @@
 	import StorefrontTstBeacon from '#lib/components/shop/StorefrontTstBeacon.svelte';
 	import { A11Y_ROUTE_CHECKS, type A11yRouteCheck } from '#lib/a11y/a11y-checks.ts';
 	import { a11yImplementedForRoute } from '#lib/a11y/a11y-route-registry.ts';
-	import StorefrontTrustStrip from '#lib/components/shop/StorefrontTrustStrip.svelte';
 	import { TST_CHECKS, type TstCheck } from '#lib/testing/tst-checks.ts';
 	import { STOREFRONT_TST_ROUTE_BEACONS } from '#lib/testing/tst-route-beacons.ts';
 	import { tstImplementedForRoute } from '#lib/testing/tst-route-registry.ts';
@@ -25,13 +24,11 @@
 	let {
 		uxsRoute,
 		breadcrumbs,
-		showTrustBar = true,
 		class: className = '',
 		children
 	}: {
 		uxsRoute: string;
 		breadcrumbs?: StorefrontCrumb[];
-		showTrustBar?: boolean;
 		class?: string;
 		children: Snippet;
 	} = $props();
@@ -90,7 +87,4 @@
 		</div>
 	{/if}
 	{@render children()}
-	{#if showTrustBar}
-		<StorefrontTrustStrip />
-	{/if}
 </div>

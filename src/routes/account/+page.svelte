@@ -16,19 +16,15 @@
 		avatarBusy = true;
 		avatarMessage = null;
 		try {
-			const presign = await fetch('/api/account/avatar/presign', {
+			const upload = new FormData();
+			upload.set('file', file);
+			const blob = await fetch('/api/account/avatar/blob', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ contentType: file.type, contentLength: file.size })
+				credentials: 'same-origin',
+				body: upload
 			});
-			if (!presign.ok) throw new Error('Upload unavailable');
-			const { url, key } = (await presign.json()) as { url: string; key: string };
-			const put = await fetch(url, {
-				method: 'PUT',
-				headers: { 'Content-Type': file.type },
-				body: file
-			});
-			if (!put.ok) throw new Error('Upload failed');
+			if (!blob.ok) throw new Error('Upload unavailable');
+			const { key } = (await blob.json()) as { key: string };
 			const fd = new FormData();
 			fd.set('storageKey', key);
 			await fetch('?/setAvatar', { method: 'POST', body: fd });

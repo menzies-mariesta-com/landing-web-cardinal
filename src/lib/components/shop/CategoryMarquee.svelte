@@ -9,48 +9,38 @@
 	let { categories, title = 'Categories' }: { categories: CategoryTile[]; title?: string } = $props();
 
 	const loop = $derived([...categories, ...categories]);
-	let paused = $state(false);
 </script>
 
-<section class="border-y border-border bg-surface py-4" aria-labelledby="category-marquee-title">
-	<div class="c-container mb-3 flex flex-wrap items-baseline justify-between gap-2">
+<section class="border-y border-border bg-surface py-5" aria-labelledby="category-marquee-title">
+	<div class="c-container mb-4 flex flex-wrap items-baseline justify-between gap-2">
 		<h2 id="category-marquee-title" class="text-sm font-bold tracking-wide text-ink uppercase">{title}</h2>
-		<button
-			type="button"
-			class="c-btn-ghost c-btn-sm min-h-11 text-xs"
-			aria-pressed={paused}
-			onclick={() => (paused = !paused)}
-		>
-			{paused ? 'Play categories' : 'Pause categories'}
-		</button>
 		<a class="inline-flex min-h-11 items-center text-xs text-brand no-underline hover:underline" href="/search"
 			>Browse all</a
 		>
 	</div>
 	<div class="marquee-mask overflow-hidden">
-		<ul class="marquee-track flex w-max gap-4 px-4 md:px-0" class:marquee-paused={paused}>
+		<ul class="marquee-track flex w-max gap-6 px-4 md:gap-8 md:px-0">
 			{#each loop as cat, i (`${cat.slug}-${i}`)}
 				<li>
 					<a
-						class="group flex w-36 shrink-0 flex-col overflow-hidden rounded-sm border border-border bg-surface no-underline shadow-sm transition hover:border-brand md:w-44 min-h-11"
+						class="group flex w-20 shrink-0 flex-col items-center gap-2 no-underline sm:w-24 min-h-11"
 						href={`/c/${cat.slug}`}
 					>
-						<div class="relative aspect-[4/3] overflow-hidden bg-brand-soft/30">
+						<span
+							class="relative block size-16 overflow-hidden rounded-full border-2 border-border bg-surface-muted shadow-sm transition group-hover:border-brand sm:size-20"
+						>
 							<img
 								src={cat.imageUrl}
-								alt={cat.name}
-								width="176"
-								height="132"
+								alt=""
+								width="80"
+								height="80"
 								class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
 								loading="lazy"
 							/>
-						</div>
-						<div class="px-3 py-2">
-							<p class="text-sm font-semibold text-ink group-hover:text-brand">{cat.name}</p>
-							{#if cat.description}
-								<p class="mt-0.5 line-clamp-2 text-xs text-ink-muted">{cat.description}</p>
-							{/if}
-						</div>
+						</span>
+						<span class="max-w-[5.5rem] text-center text-xs font-semibold text-ink group-hover:text-brand sm:max-w-[6.5rem] sm:text-sm">
+							{cat.name}
+						</span>
 					</a>
 				</li>
 			{/each}
@@ -60,10 +50,9 @@
 
 <style>
 	.marquee-track {
-		animation: marquee-scroll 42s linear infinite;
+		animation: marquee-scroll 48s linear infinite;
 	}
-	.marquee-mask:hover .marquee-track,
-	.marquee-track.marquee-paused {
+	.marquee-mask:hover .marquee-track {
 		animation-play-state: paused;
 	}
 	@media (prefers-reduced-motion: reduce) {

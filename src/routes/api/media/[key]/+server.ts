@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-import { publicUrlForKey } from '#lib/server/storage/products.ts';
+import { resolveMediaServeUrl } from '#lib/server/storage/products.ts';
 import {
 	assertRouteSecurityPrelude,
 	safeApiFailure,
@@ -16,7 +16,7 @@ export const GET: RequestHandler = async (event) => {
 			return withApiSecurityHeaders(new Response('Invalid key', { status: 400 }), 'api.media.key');
 		}
 		const key = decodeURIComponent(raw);
-		const target = key.startsWith('seed/') ? '/placeholder-product.webp' : publicUrlForKey(key);
+		const target = key.startsWith('seed/') ? '/placeholder-product.webp' : await resolveMediaServeUrl(key);
 		return withApiSecurityHeaders(
 			new Response(null, {
 				status: 302,

@@ -12,10 +12,10 @@ import {
 	parseShopDisplayCurrency,
 	parseUsdMmkRate
 } from '#lib/domain/currency.ts';
+import { getCatalogBaseCurrency } from '#lib/server/currency/catalog-base.ts';
 import { isSettingEnabled, SETTING_FEATURE_MULTI_CURRENCY } from '#lib/domain/settings-keys.ts';
 import { buildCategoryTree } from '#lib/domain/category-tree.ts';
 import { readCompareSlugs, readConsent } from '#lib/server/shop/preference-cookies.ts';
-import { preferencesAllowed } from '#lib/domain/shop-cookies.ts';
 
 export const load: LayoutServerLoad = async (event) => {
 	const userId = event.locals.user?.id;
@@ -57,10 +57,11 @@ export const load: LayoutServerLoad = async (event) => {
 	);
 
 	const cookieConsent = readConsent(event.cookies);
-	const prefsOk = preferencesAllowed(cookieConsent);
-	const displayCurrency = prefsOk
-		? parseShopDisplayCurrency(event.cookies.get(DISPLAY_CURRENCY_COOKIE))
-		: parseShopDisplayCurrency(null);
+	const catalogBaseCurrency = await getCatalogBaseCurrency();
+	const cookieCurrency = event.cookies.get(DISPLAY_CURRENCY_COOKIE);
+	const displayCurrency = cookieCurrency
+		? parseShopDisplayCurrency(cookieCurrency)
+		: catalogBaseCurrency;
 	const compareSlugs = readCompareSlugs(event.cookies);
 	const usdToMmk = parseUsdMmkRate(await getSetting(SETTING_FX_USD_MMK, String(DEFAULT_USD_MMK_RATE)));
 	const multiCurrencyEnabled = isSettingEnabled(
@@ -71,7 +72,7 @@ export const load: LayoutServerLoad = async (event) => {
 		displayCurrency,
 		multiCurrencyEnabled,
 		usdToMmk,
-		catalogBaseCurrency: 'USD',
+		catalogBaseCurrency,
 		cartId: cart.id,
 		cartCount,
 		categoryTree,

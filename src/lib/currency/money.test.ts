@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import {
+	catalogMinorToDisplayMajor,
+	displayMajorToCatalogMinor,
+	formatCatalogMinor,
+	parseAdminPriceToCatalogMinor
+} from '#lib/currency/money.ts';
+
+const RATE = 2100;
+
+describe('formatCatalogMinor', () => {
+	it('USD base + USD display uses stored cents without FX', () => {
+		expect(formatCatalogMinor(1000, 'USD', 'USD', RATE)).toMatch(/10/);
+	});
+
+	it('USD base + MMK display converts via rate', () => {
+		expect(formatCatalogMinor(1000, 'USD', 'MMK', RATE)).toMatch(/21,?000/);
+	});
+
+	it('MMK base + MMK display shows exact kyats', () => {
+		const label = formatCatalogMinor(21000, 'MMK', 'MMK', RATE);
+		expect(label).toMatch(/21,?000/);
+	});
+
+	it('MMK base + USD display converts via rate', () => {
+		const label = formatCatalogMinor(21000, 'MMK', 'USD', RATE);
+		expect(label).toMatch(/10/);
+	});
+});
+
+describe('displayMajorToCatalogMinor round-trip', () => {
+	it('USD base filters', () => {
+		const minor = displayMajorToCatalogMinor(10, 'USD', 'USD', RATE);
+		expect(minor).toBe(1000);
+		expect(catalogMinorToDisplayMajor(minor, 'USD', 'USD', RATE)).toBe(10);
+	});
+
+	it('MMK base filters', () => {
+		const minor = displayMajorToCatalogMinor(21000, 'MMK', 'MMK', RATE);
+		expect(minor).toBe(21000);
+		expect(catalogMinorToDisplayMajor(minor, 'MMK', 'MMK', RATE)).toBe(21000);
+	});
+
+	it('display MMK on USD base catalog', () => {
+		const minor = displayMajorToCatalogMinor(21000, 'MMK', 'USD', RATE);
+		expect(minor).toBe(1000);
+	});
+});
+
+describe('parseAdminPriceToCatalogMinor', () => {
+	it('parses USD dollars to cents', () => {
+		expect(parseAdminPriceToCatalogMinor('19.99', 'USD')).toBe(1999);
+	});
+
+	it('parses MMK whole kyats', () => {
+		expect(parseAdminPriceToCatalogMinor('21000', 'MMK')).toBe(21000);
+	});
+});

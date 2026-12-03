@@ -15,6 +15,7 @@
 		user,
 		isAdmin = false,
 		displayCurrency = 'MMK' as 'USD' | 'MMK',
+		catalogBaseCurrency = 'USD' as 'USD' | 'MMK',
 		multiCurrencyEnabled = false,
 		categoryTree = [] as CategoryNavNode[]
 	}: {
@@ -23,6 +24,7 @@
 		user?: { name: string; email: string } | null;
 		isAdmin?: boolean;
 		displayCurrency?: 'USD' | 'MMK';
+		catalogBaseCurrency?: 'USD' | 'MMK';
 		multiCurrencyEnabled?: boolean;
 		categoryTree?: CategoryNavNode[];
 	} = $props();
@@ -53,7 +55,11 @@
 
 		<nav class="relative z-30 flex shrink-0 items-center gap-2 text-sm" aria-label="Account and cart">
 			<LocaleSwitcher />
-			<CurrencySwitcher currency={displayCurrency} multiCurrencyEnabled={multiCurrencyEnabled} />
+			<CurrencySwitcher
+				currency={displayCurrency}
+				catalogBaseCurrency={catalogBaseCurrency}
+				multiCurrencyEnabled={multiCurrencyEnabled}
+			/>
 			{#if user}
 				<HoverMenu align="right">
 					{#snippet trigger()}

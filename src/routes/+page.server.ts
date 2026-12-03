@@ -50,7 +50,8 @@ export const load: PageServerLoad = async ({ cookies, parent, url }) => {
 	const hero = mergeHeroCopy(heroVariant, heroMessageCopy(heroVariant), merch);
 	const heroPrimaryCategory =
 		STORE_ROOT_CATEGORIES.find((c) => c.slug === hero.primaryCtaSlug) ?? STORE_ROOT_CATEGORIES[0];
-	const dbRoots = (await listCategories()).filter((c) => !c.parentId);
+	const allCategories = await listCategories();
+	const dbRoots = allCategories.filter((c) => !c.parentId);
 	const marqueeCategories = dbRoots.map((c) => ({
 		slug: c.slug,
 		name: c.name,
@@ -67,15 +68,22 @@ export const load: PageServerLoad = async ({ cookies, parent, url }) => {
 		cards = featured.products.map((p) => productCardPayload(p, featured.variants, featured.images));
 	}
 
-	const spotlightSlugs = ['tech', 'fashion', 'cosmetic', 'stationary', 'home-living', 'sports-outdoors'];
+	const childrenByParentId = new Map<number, { slug: string; name: string }[]>();
+	for (const c of allCategories) {
+		if (!c.parentId) continue;
+		const list = childrenByParentId.get(c.parentId) ?? [];
+		list.push({ slug: c.slug, name: c.name });
+		childrenByParentId.set(c.parentId, list);
+	}
 
 	const byCategory = await Promise.all(
-		spotlightSlugs.map(async (slug) => {
-			const meta = STORE_ROOT_CATEGORIES.find((c) => c.slug === slug);
-			const res = await listProducts({ categorySlug: slug, pageSize: 4, sort: 'newest' });
+		dbRoots.map(async (root) => {
+			const res = await listProducts({ categorySlug: root.slug, pageSize: 12, sort: 'newest' });
 			return {
-				slug,
-				name: meta?.name ?? slug,
+				slug: root.slug,
+				name: root.name,
+				description: root.description,
+				lines: childrenByParentId.get(root.id) ?? [],
 				cards: res.products.map((p) => productCardPayload(p, res.variants, res.images))
 			};
 		})
@@ -97,9 +105,10 @@ export const load: PageServerLoad = async ({ cookies, parent, url }) => {
 
 	const origin = url.origin;
 	const seoJsonLd: JsonLd[] = [organizationJsonLd(origin)];
+	const seoListCards = byCategory.flatMap((row) => row.cards).slice(0, 12);
 	const listLd = itemListJsonLd(
 		origin,
-		cards.slice(0, 8).map((card) => ({
+		(seoListCards.length ? seoListCards : cards).slice(0, 12).map((card) => ({
 			name: card.product.title,
 			url: `/p/${card.product.slug}`
 		}))

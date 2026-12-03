@@ -20,6 +20,15 @@ export const ROUTE_SECURITY_PROFILES = {
 		auditOnDeny: true,
 		bodySchema: avatarPresignBodySchema
 	},
+	'api.account.avatar.blob': {
+		path: '/api/account/avatar/blob',
+		authz: { kind: 'session-user' },
+		rateLimit: { bucket: 'avatar-upload', limit: 12, windowMs: 60_000 },
+		maxBodyBytes: 2 * 1024 * 1024 + 16_384,
+		csrfOnMutation: true,
+		cors: 'same-origin-only',
+		auditOnDeny: true
+	},
 	'api.checkout.preview': {
 		path: '/api/checkout/preview',
 		authz: { kind: 'public' },
@@ -103,6 +112,14 @@ export const ROUTE_SECURITY_PROFILES = {
 		cors: 'same-origin-only',
 		bodySchema: reviewPresignBodySchema
 	},
+	'api.reviews.blob': {
+		path: '/api/reviews/blob',
+		authz: { kind: 'session-user' },
+		rateLimit: { bucket: 'review-upload', limit: 24, windowMs: 60_000 },
+		maxBodyBytes: 4 * 1024 * 1024 + 16_384,
+		csrfOnMutation: true,
+		cors: 'same-origin-only'
+	},
 	'api.search.autocomplete': {
 		path: '/api/search/autocomplete',
 		authz: { kind: 'public' },
@@ -136,6 +153,15 @@ export const ROUTE_SECURITY_PROFILES = {
 		cors: 'same-origin-only',
 		auditOnDeny: true,
 		bodySchema: presignBodySchema
+	},
+	'api.upload.blob': {
+		path: '/api/upload/blob',
+		authz: { kind: 'admin', permission: 'products:create' },
+		rateLimit: { bucket: 'upload-blob', limit: 30, windowMs: 60_000 },
+		maxBodyBytes: 8 * 1024 * 1024 + 65_536,
+		csrfOnMutation: true,
+		cors: 'same-origin-only',
+		auditOnDeny: true
 	}
 } satisfies Record<string, RouteSecurityProfile>;
 

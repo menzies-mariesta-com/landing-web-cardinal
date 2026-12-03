@@ -16,6 +16,8 @@
 			</p>
 		</section>
 		<section class="c-card space-y-2 p-5 text-sm">
+			<h2 class="font-bold text-ink">Catalog base currency</h2>
+			<p class="font-mono">{data.catalogBaseCurrency}</p>
 			<h2 class="font-bold text-ink">MMK per 1 USD</h2>
 			<p class="font-mono">{data.settings.fx_usd_mmk ?? '2100'}</p>
 		</section>
@@ -37,9 +39,36 @@
 		<section class="c-card space-y-4 p-5">
 			<h2 class="text-sm font-bold text-ink">Currency exchange</h2>
 			<p class="text-xs text-ink-muted">
-				Product prices are entered in <strong class="text-ink">USD</strong>. Shoppers who pick MMK see converted amounts using
-				this rate.
+				Product prices are entered in the <strong class="text-ink">catalog base currency</strong> below. Shoppers who pick the
+				other display currency see amounts converted using this rate.
 			</p>
+			<fieldset class="space-y-2">
+				<legend class="text-xs font-medium text-ink-muted">Catalog base currency</legend>
+				<div class="flex flex-wrap gap-4 text-sm">
+					<label class="flex items-center gap-2">
+						<input
+							type="radio"
+							name="catalog_base_currency"
+							value="USD"
+							checked={data.catalogBaseCurrency === 'USD'}
+						/>
+						USD (prices in dollars and cents)
+					</label>
+					<label class="flex items-center gap-2">
+						<input
+							type="radio"
+							name="catalog_base_currency"
+							value="MMK"
+							checked={data.catalogBaseCurrency === 'MMK'}
+						/>
+						MMK (whole kyats)
+					</label>
+				</div>
+				<p class="text-xs text-amber-800">
+					Changing base currency does not convert existing product prices. Re-enter prices or switch only on a new
+					catalog.
+				</p>
+			</fieldset>
 			<label class="block text-xs font-medium text-ink-muted">
 				MMK per 1 USD
 				<input
@@ -52,7 +81,9 @@
 					required
 				/>
 			</label>
-			<p class="text-xs text-ink-muted">Example: 2100 means $10.00 displays as 21,000 MMK (whole kyats).</p>
+			<p class="text-xs text-ink-muted">
+				Example at 2100: $10.00 USD base ↔ 21,000 MMK when the shopper uses the non-base currency.
+			</p>
 		</section>
 
 		<section class="c-card space-y-4 p-5">

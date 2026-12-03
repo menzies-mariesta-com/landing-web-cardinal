@@ -2,11 +2,11 @@ import type { PageServerLoad } from './$types';
 import { catalogPriceBoundsCents, listCategories, listProducts } from '#lib/server/catalog/index.ts';
 import { productCardPayload } from '#lib/catalog-helpers.ts';
 import type { LineageTag } from '#lib/domain/enums.ts';
-import { displayMajorToUsdCents } from '#lib/currency/money.ts';
+import { displayMajorToCatalogMinor } from '#lib/currency/money.ts';
 import type { ShopDisplayCurrency } from '#lib/domain/currency.ts';
 
 export const load: PageServerLoad = async ({ url, parent }) => {
-	const { displayCurrency, usdToMmk } = await parent();
+	const { displayCurrency, usdToMmk, catalogBaseCurrency } = await parent();
 	const lineage = url.searchParams.get('lineage') as LineageTag | null;
 	const category = url.searchParams.get('category') ?? undefined;
 	const q = url.searchParams.get('q') ?? undefined;
@@ -15,10 +15,10 @@ export const load: PageServerLoad = async ({ url, parent }) => {
 	const minRaw = url.searchParams.get('min');
 	const maxRaw = url.searchParams.get('max');
 	const min = minRaw
-		? displayMajorToUsdCents(Number(minRaw), disp, usdToMmk)
+		? displayMajorToCatalogMinor(Number(minRaw), disp, catalogBaseCurrency, usdToMmk)
 		: undefined;
 	const max = maxRaw
-		? displayMajorToUsdCents(Number(maxRaw), disp, usdToMmk)
+		? displayMajorToCatalogMinor(Number(maxRaw), disp, catalogBaseCurrency, usdToMmk)
 		: undefined;
 	const minRating = url.searchParams.get('rating') ? Number(url.searchParams.get('rating')) : undefined;
 	const page = Number(url.searchParams.get('page') ?? '1');
@@ -48,6 +48,7 @@ export const load: PageServerLoad = async ({ url, parent }) => {
 		rootCategories,
 		priceBounds,
 		displayCurrency,
+		catalogBaseCurrency,
 		usdToMmk,
 		filters: {
 			lineage,

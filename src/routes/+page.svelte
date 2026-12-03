@@ -5,11 +5,11 @@
 	import HomePageSkeleton from '#lib/components/shop/HomePageSkeleton.svelte';
 	import HomeSectionBeacon from '#lib/components/shop/HomeSectionBeacon.svelte';
 	import NetworkOfflineBanner from '#lib/components/shop/NetworkOfflineBanner.svelte';
+	import CategoryProductCarousel from '#lib/components/shop/CategoryProductCarousel.svelte';
 	import ProductCard from '#lib/components/shop/ProductCard.svelte';
 	import StorefrontHeroImage from '#lib/components/shop/StorefrontHeroImage.svelte';
 	import StorefrontPerfRoute from '#lib/components/shop/StorefrontPerfRoute.svelte';
 	import StorefrontSeoHead from '#lib/components/shop/StorefrontSeoHead.svelte';
-	import StorefrontTrustStrip from '#lib/components/shop/StorefrontTrustStrip.svelte';
 	import StarRating from '#lib/components/ui/StarRating.svelte';
 	import { trackStorefrontEvent } from '#lib/analytics/storefront.ts';
 	import { LINEAGE_NAV, lineageTooltip } from '#lib/domain/lineage.ts';
@@ -134,8 +134,6 @@
 		</HomeSectionBeacon>
 	{/if}
 
-	<StorefrontTrustStrip />
-
 	{#if data.sections.marquee}
 		<HomeSectionBeacon section="category-marquee" consent={data.cookieConsent}>
 			{#if data.marqueeCategories.length}
@@ -167,7 +165,7 @@
 						{/if}
 					</div>
 					{#if data.flashCards.length}
-						<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+						<div class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
 							{#each data.flashCards as card (card.product.slug)}
 								<ProductCard {...card} />
 							{/each}
@@ -180,6 +178,32 @@
 						/>
 					{/if}
 				</div>
+			</section>
+		</HomeSectionBeacon>
+	{/if}
+
+	{#if data.sections.featured}
+		<HomeSectionBeacon section="featured" consent={data.cookieConsent}>
+			<section class="c-container space-y-12 py-10" aria-label={data.sectionCopy.featured.title}>
+				{#each data.byCategory as row (row.slug)}
+					{#if row.cards.length || row.lines.length}
+						<CategoryProductCarousel
+							title={row.name}
+							description={row.description}
+							categoryHref={`/c/${row.slug}`}
+							lines={row.lines}
+							cards={row.cards}
+							seeMoreLabel={m.common_see_all()}
+						/>
+					{/if}
+				{:else}
+					<HomeEmptyState
+						title={data.sectionCopy.featured.title}
+						message={data.sectionCopy.featured.empty}
+						primaryHref="/search"
+						primaryLabel={m.common_browse_catalog()}
+					/>
+				{/each}
 			</section>
 		</HomeSectionBeacon>
 	{/if}
@@ -228,51 +252,6 @@
 						/>
 					{/if}
 				</div>
-			</section>
-		</HomeSectionBeacon>
-	{/if}
-
-	{#if data.sections.featured}
-		<HomeSectionBeacon section="featured" consent={data.cookieConsent}>
-			<section class="c-container space-y-10 py-10" aria-labelledby="home-featured-title">
-				<div>
-					<h2 id="home-featured-title" class="mb-4 text-xl font-bold text-ink">{data.sectionCopy.featured.title}</h2>
-					{#if data.featured.length}
-						<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-							{#each data.featured as card (card.product.slug)}
-								<ProductCard {...card} />
-							{/each}
-						</div>
-					{:else}
-						<HomeEmptyState
-							title={data.sectionCopy.featured.title}
-							message={data.sectionCopy.featured.empty}
-							primaryHref="/search"
-							primaryLabel={m.common_browse_catalog()}
-						/>
-					{/if}
-				</div>
-				{#each data.byCategory as row (row.slug)}
-					{#if row.cards.length}
-						<div>
-							<div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-								<h2 class="text-xl font-bold text-ink">{row.name}</h2>
-								<a
-									class="inline-flex min-h-11 items-center text-sm text-brand no-underline hover:underline"
-									href={`/c/${row.slug}`}
-									onclick={() => trackCta('featured', `/c/${row.slug}`)}
-								>
-									{m.common_see_all()}
-								</a>
-							</div>
-							<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-								{#each row.cards as card (card.product.slug)}
-									<ProductCard {...card} />
-								{/each}
-							</div>
-						</div>
-					{/if}
-				{/each}
 			</section>
 		</HomeSectionBeacon>
 	{/if}

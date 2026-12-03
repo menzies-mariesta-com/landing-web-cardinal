@@ -9,14 +9,41 @@ if (!url) {
 
 const sql = neon(url);
 const file = new URL('../drizzle/0001_product_search_fts.sql', import.meta.url);
-const script = readFileSync(file, 'utf8');
-const statements = script
-	.split(/;\s*\n/)
-	.map((s) => s.trim())
-	.filter((s) => s.length > 0 && !s.startsWith('--'));
+const script = readFileSync(file, 'utf8').replace(/--[^\n]*\n/g, '\n');
 
-for (const stmt of statements) {
-	// Neon serverless driver accepts a raw SQL string for migration batches.
-	await (sql as (query: string) => Promise<unknown>)(`${stmt};`);
+/** Split SQL on statement terminators, ignoring semicolons inside $$ ... $$ blocks. */
+function splitSqlStatements(source: string): string[] {
+	const out: string[] = [];
+	let buf = '';
+	let inDollar = false;
+	for (let i = 0; i < source.length; i++) {
+		const ch = source[i];
+		if (!inDollar && ch === '$' && source[i + 1] === '$') {
+			inDollar = true;
+			buf += '$$';
+			i++;
+			continue;
+		}
+		if (inDollar && ch === '$' && source[i + 1] === '$') {
+			inDollar = false;
+			buf += '$$';
+			i++;
+			continue;
+		}
+		if (!inDollar && ch === ';') {
+			const stmt = buf.trim();
+			if (stmt.length > 0) out.push(stmt);
+			buf = '';
+			continue;
+		}
+		buf += ch;
+	}
+	const tail = buf.trim();
+	if (tail.length > 0) out.push(tail);
+	return out;
+}
+
+for (const stmt of splitSqlStatements(script)) {
+	await sql.query(`${stmt};`, []);
 }
 console.log('Applied product full-text search migration');

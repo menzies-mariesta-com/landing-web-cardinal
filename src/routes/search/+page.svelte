@@ -10,7 +10,7 @@
 	import { LINEAGE_TAG_DESCRIPTIONS, LINEAGE_TAG_LABELS } from '#lib/domain/lineage.ts';
 	import type { PageProps } from './$types';
 	import type { LineageTag } from '#lib/domain/enums.ts';
-	import { displayMajorToUsdCents, usdCentsToDisplayMajor } from '#lib/currency/money.ts';
+	import { catalogMinorToDisplayMajor, displayMajorToCatalogMinor } from '#lib/currency/money.ts';
 	import { crumbs } from '#lib/storefront/breadcrumbs.ts';
 	import { I18N_STOREFRONT_ROUTE } from '#lib/i18n/routes/search.ts';
 	import * as m from '#lib/paraglide/messages.js';
@@ -29,10 +29,20 @@
 
 	$effect.pre(() => {
 		sliderMinCents = data.filters.min
-			? displayMajorToUsdCents(Number(data.filters.min), data.displayCurrency, data.usdToMmk)
+			? displayMajorToCatalogMinor(
+					Number(data.filters.min),
+					data.displayCurrency,
+					data.catalogBaseCurrency,
+					data.usdToMmk
+				)
 			: undefined;
 		sliderMaxCents = data.filters.max
-			? displayMajorToUsdCents(Number(data.filters.max), data.displayCurrency, data.usdToMmk)
+			? displayMajorToCatalogMinor(
+					Number(data.filters.max),
+					data.displayCurrency,
+					data.catalogBaseCurrency,
+					data.usdToMmk
+				)
 			: undefined;
 		category = data.filters.category ?? '';
 		lineage = data.filters.lineage ?? '';
@@ -49,12 +59,30 @@
 
 	const hiddenMin = $derived(
 		sliderMinCents !== undefined && sliderMinCents > data.priceBounds.min
-			? String(Math.floor(usdCentsToDisplayMajor(sliderMinCents, data.displayCurrency, data.usdToMmk)))
+			? String(
+					Math.floor(
+						catalogMinorToDisplayMajor(
+							sliderMinCents,
+							data.displayCurrency,
+							data.catalogBaseCurrency,
+							data.usdToMmk
+						)
+					)
+				)
 			: ''
 	);
 	const hiddenMax = $derived(
 		sliderMaxCents !== undefined && sliderMaxCents < data.priceBounds.max
-			? String(Math.ceil(usdCentsToDisplayMajor(sliderMaxCents, data.displayCurrency, data.usdToMmk)))
+			? String(
+					Math.ceil(
+						catalogMinorToDisplayMajor(
+							sliderMaxCents,
+							data.displayCurrency,
+							data.catalogBaseCurrency,
+							data.usdToMmk
+						)
+					)
+				)
 			: ''
 	);
 
@@ -107,7 +135,7 @@
 	jsonLd={searchLd}
 />
 
-<StorefrontPageShell uxsRoute="/search" breadcrumbs={searchCrumbs} showTrustBar={true}>
+<StorefrontPageShell uxsRoute="/search" breadcrumbs={searchCrumbs}>
 	<div class="c-container grid gap-8 py-8 lg:grid-cols-[260px_1fr]">
 		<aside class="c-card h-fit space-y-4 p-4 lg:sticky lg:top-4">
 			<h2 class="text-sm font-bold text-ink">{m.search_filter_results()}</h2>
@@ -140,6 +168,7 @@
 							systemMinCents={data.priceBounds.min}
 							systemMaxCents={data.priceBounds.max}
 							displayCurrency={data.displayCurrency}
+							catalogBaseCurrency={data.catalogBaseCurrency}
 							usdToMmk={data.usdToMmk}
 							bind:valueMinCents={sliderMinCents}
 							bind:valueMaxCents={sliderMaxCents}
@@ -177,7 +206,7 @@
 					{LINEAGE_TAG_DESCRIPTIONS[data.filters.lineage as LineageTag]}
 				</p>
 			{/if}
-			<div class="mt-6 grid min-h-[12rem] gap-4 sm:grid-cols-2 xl:grid-cols-3">
+			<div class="mt-6 grid min-h-[12rem] grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
 				{#each data.cards as card (card.product.slug)}
 					<ProductCard {...card} />
 				{:else}

@@ -1,18 +1,28 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import type { ShopDisplayCurrency } from '#lib/domain/currency.ts';
+	import type { CatalogBaseCurrency, ShopDisplayCurrency } from '#lib/domain/currency.ts';
 	import { toasts } from '#lib/ui/toast.svelte.ts';
 
 	let {
 		currency,
+		catalogBaseCurrency = 'USD' as CatalogBaseCurrency,
 		multiCurrencyEnabled = false
-	}: { currency: ShopDisplayCurrency; multiCurrencyEnabled?: boolean } = $props();
+	}: {
+		currency: ShopDisplayCurrency;
+		catalogBaseCurrency?: CatalogBaseCurrency;
+		multiCurrencyEnabled?: boolean;
+	} = $props();
 
 	let pending = $state<ShopDisplayCurrency | null>(null);
-	let active = $derived(pending ?? currency);
+	/** Keeps the nav highlight in sync until layout data reloads after POST. */
+	let confirmed = $state<ShopDisplayCurrency | null>(null);
+
+	let active = $derived(
+		pending ?? (confirmed !== null && confirmed !== currency ? confirmed : currency)
+	);
 
 	async function setCurrency(next: ShopDisplayCurrency) {
-		if (next === currency || pending) return;
+		if (next === active || pending) return;
 		pending = next;
 		const res = await fetch('/api/currency', {
 			method: 'POST',
@@ -29,13 +39,14 @@
 			});
 			return;
 		}
+		confirmed = next;
+		const onBase = next === catalogBaseCurrency;
 		toasts.push({
 			variant: 'info',
-			title: next === 'MMK' ? 'Showing prices in MMK' : 'Showing prices in USD',
-			message:
-				next === 'MMK'
-					? 'Amounts use your store exchange rate from admin settings.'
-					: 'Catalog prices match the USD entered in admin.'
+			title: `Showing prices in ${next}`,
+			message: onBase
+				? `Amounts match catalog prices entered in ${catalogBaseCurrency}.`
+				: 'Amounts use your store exchange rate from admin settings.'
 		});
 		await invalidateAll();
 	}
@@ -62,7 +73,9 @@
 	</div>
 </div>
 {:else}
-	<span class="rounded-sm border border-white/35 bg-black/15 px-2 py-1.5 text-xs font-semibold text-white/90" title="Prices in Myanmar kyat"
-		>MMK</span
+	<span
+		class="rounded-sm border border-white/35 bg-black/15 px-2 py-1.5 text-xs font-semibold text-white/90"
+		title="Prices in catalog base currency"
+		>{catalogBaseCurrency}</span
 	>
 {/if}

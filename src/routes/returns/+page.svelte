@@ -26,7 +26,7 @@
 	jsonLd={webPageJsonLd(page.url.origin, m.returns_title(), '/returns')}
 />
 
-<StorefrontPageShell uxsRoute="/returns" breadcrumbs={returnsCrumbs} showTrustBar={false}>
+<StorefrontPageShell uxsRoute="/returns" breadcrumbs={returnsCrumbs}>
 <div class="border-b border-border bg-gradient-to-b from-brand-soft/40 to-transparent">
 	<div class="c-container py-12 md:py-16">
 		<header class="max-w-3xl">

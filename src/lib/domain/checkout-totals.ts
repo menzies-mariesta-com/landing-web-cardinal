@@ -1,4 +1,4 @@
-/** Pure checkout total composition (catalog amounts are USD cents). */
+/** Pure checkout total composition (amounts in catalog-base minor units). */
 export function composeCheckoutTotalCents(input: {
 	subtotalCents: number;
 	discountCents: number;

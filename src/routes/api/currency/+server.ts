@@ -12,8 +12,6 @@ import {
 	CURRENCY_PREFERENCE_SETTING,
 	multiCurrencyFlagFromSetting
 } from '#lib/domain/currency-preference.ts';
-import { readConsent } from '#lib/server/shop/preference-cookies.ts';
-import { preferencesAllowed } from '#lib/domain/shop-cookies.ts';
 import {
 	assertRouteSecurityPrelude,
 	readValidatedJson,
@@ -24,9 +22,6 @@ import {
 export const POST: RequestHandler = async (event) => {
 	try {
 		assertRouteSecurityPrelude(event, 'api.currency');
-		if (!preferencesAllowed(readConsent(event.cookies))) {
-			throw error(403, 'Enable preference cookies to save currency');
-		}
 		const body = await readValidatedJson(event, 'api.currency');
 		const multiEnabled = multiCurrencyFlagFromSetting(
 			await getSetting(CURRENCY_PREFERENCE_SETTING, '0')

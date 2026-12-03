@@ -6,12 +6,16 @@
 		undoLabel = 'Undo',
 		delayMs = 4000,
 		onsubmit,
+		onschedule,
+		onundo,
 		children
 	}: {
 		label: string;
 		undoLabel?: string;
 		delayMs?: number;
 		onsubmit: () => void;
+		onschedule?: () => void;
+		onundo?: () => void;
 		children?: import('svelte').Snippet;
 	} = $props();
 
@@ -28,6 +32,7 @@
 	function schedule() {
 		clearTimer();
 		pending = true;
+		onschedule?.();
 		const id = crypto.randomUUID();
 		toasts.push({
 			id,
@@ -38,6 +43,7 @@
 			onAction: () => {
 				clearTimer();
 				pending = false;
+				onundo?.();
 			}
 		});
 		timer = setTimeout(() => {

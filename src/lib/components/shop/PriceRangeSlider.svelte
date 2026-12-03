@@ -1,11 +1,16 @@
 <script lang="ts">
-	import type { ShopDisplayCurrency } from '#lib/domain/currency.ts';
-	import { displayCurrencyLabel, kyatsToUsdCents, usdCentsToDisplayMajor } from '#lib/currency/money.ts';
+	import type { CatalogBaseCurrency, ShopDisplayCurrency } from '#lib/domain/currency.ts';
+	import {
+		catalogMinorToDisplayMajor,
+		displayCurrencyLabel,
+		displayMajorToCatalogMinor
+	} from '#lib/currency/money.ts';
 
 	let {
 		systemMinCents,
 		systemMaxCents,
 		displayCurrency,
+		catalogBaseCurrency,
 		usdToMmk,
 		valueMinCents = $bindable<number | undefined>(),
 		valueMaxCents = $bindable<number | undefined>()
@@ -13,14 +18,18 @@
 		systemMinCents: number;
 		systemMaxCents: number;
 		displayCurrency: ShopDisplayCurrency;
+		catalogBaseCurrency: CatalogBaseCurrency;
 		usdToMmk: number;
 		valueMinCents?: number;
 		valueMaxCents?: number;
 	} = $props();
 
-	const floor = $derived(Math.floor(usdCentsToDisplayMajor(systemMinCents, displayCurrency, usdToMmk)));
+	const floor = $derived(
+		Math.floor(catalogMinorToDisplayMajor(systemMinCents, displayCurrency, catalogBaseCurrency, usdToMmk))
+	);
 	const ceiling = $derived(
-		Math.ceil(usdCentsToDisplayMajor(systemMaxCents, displayCurrency, usdToMmk)) || floor + 1
+		Math.ceil(catalogMinorToDisplayMajor(systemMaxCents, displayCurrency, catalogBaseCurrency, usdToMmk)) ||
+			floor + 1
 	);
 
 	let minVal = $state(0);
@@ -29,11 +38,15 @@
 	$effect.pre(() => {
 		minVal =
 			valueMinCents !== undefined
-				? Math.floor(usdCentsToDisplayMajor(valueMinCents, displayCurrency, usdToMmk))
+				? Math.floor(
+						catalogMinorToDisplayMajor(valueMinCents, displayCurrency, catalogBaseCurrency, usdToMmk)
+					)
 				: floor;
 		maxVal =
 			valueMaxCents !== undefined
-				? Math.ceil(usdCentsToDisplayMajor(valueMaxCents, displayCurrency, usdToMmk))
+				? Math.ceil(
+						catalogMinorToDisplayMajor(valueMaxCents, displayCurrency, catalogBaseCurrency, usdToMmk)
+					)
 				: ceiling;
 	});
 
@@ -44,9 +57,8 @@
 
 	const unit = $derived(displayCurrencyLabel(displayCurrency));
 
-	function displayMajorToUsdCentsLocal(amount: number): number {
-		if (displayCurrency === 'MMK') return kyatsToUsdCents(amount, usdToMmk);
-		return Math.round(amount * 100);
+	function displayMajorToCatalogMinorLocal(amount: number): number {
+		return displayMajorToCatalogMinor(amount, displayCurrency, catalogBaseCurrency, usdToMmk);
 	}
 
 	function clamp() {
@@ -57,8 +69,8 @@
 		}
 		minVal = Math.max(floor, Math.min(ceiling, minVal));
 		maxVal = Math.max(floor, Math.min(ceiling, maxVal));
-		valueMinCents = minVal === floor ? undefined : displayMajorToUsdCentsLocal(minVal);
-		valueMaxCents = maxVal === ceiling ? undefined : displayMajorToUsdCentsLocal(maxVal);
+		valueMinCents = minVal === floor ? undefined : displayMajorToCatalogMinorLocal(minVal);
+		valueMaxCents = maxVal === ceiling ? undefined : displayMajorToCatalogMinorLocal(maxVal);
 	}
 
 	function onMinInput(e: Event) {
@@ -105,7 +117,7 @@
 	</div>
 	<p class="text-[11px] text-ink-muted">
 		Range across active listings: {floor.toLocaleString()} – {ceiling.toLocaleString()} {unit}
-		<span class="block">Catalog base currency: USD</span>
+		<span class="block">Catalog base currency: {catalogBaseCurrency}</span>
 	</p>
 </div>
 

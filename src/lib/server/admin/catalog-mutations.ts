@@ -1,8 +1,11 @@
 import { db } from '#lib/server/db/index.ts';
 import * as s from '#lib/server/db/schema';
 import type { LineageTag, ProductStatus } from '#lib/domain/enums.ts';
-import { desc, eq } from 'drizzle-orm';
-import { mediaKindFromMime } from '#lib/server/storage/products.ts';
+import { desc, eq, or } from 'drizzle-orm';
+import {
+	deleteStorageObject,
+	mediaKindFromMime
+} from '#lib/server/storage/products.ts';
 
 export async function createProduct(input: {
 	slug: string;
@@ -46,23 +49,72 @@ export async function setCategoryImageKey(categoryId: number, imageKey: string) 
 	await db.update(s.category).set({ imageKey }).where(eq(s.category.id, categoryId));
 }
 
+export async function isStorageKeyReferenced(key: string): Promise<boolean> {
+	const [productHit] = await db
+		.select({ id: s.product.id })
+		.from(s.product)
+		.where(or(eq(s.product.profileImageKey, key), eq(s.product.coverImageKey, key)))
+		.limit(1);
+	if (productHit) return true;
+
+	const [galleryHit] = await db
+		.select({ id: s.productImage.id })
+		.from(s.productImage)
+		.where(eq(s.productImage.storageKey, key))
+		.limit(1);
+	if (galleryHit) return true;
+
+	const [categoryHit] = await db
+		.select({ id: s.category.id })
+		.from(s.category)
+		.where(eq(s.category.imageKey, key))
+		.limit(1);
+	if (categoryHit) return true;
+
+	const [reviewHit] = await db
+		.select({ id: s.reviewImage.id })
+		.from(s.reviewImage)
+		.where(eq(s.reviewImage.storageKey, key))
+		.limit(1);
+	return Boolean(reviewHit);
+}
+
+export async function deleteStorageObjectIfUnreferenced(key: string | null | undefined): Promise<void> {
+	if (!key) return;
+	try {
+		if (await isStorageKeyReferenced(key)) return;
+		await deleteStorageObject(key);
+	} catch {
+		// Storage may be unset in dev; DB state remains source of truth.
+	}
+}
+
 export async function setProductProfileOrCover(
 	productId: number,
 	role: 'profile' | 'cover',
 	storageKey: string
 ) {
+	const [existing] = await db.select().from(s.product).where(eq(s.product.id, productId));
+	if (!existing) throw new Error('Product not found');
+	const oldKey = role === 'profile' ? existing.profileImageKey : existing.coverImageKey;
 	const patch =
 		role === 'profile' ? { profileImageKey: storageKey } : { coverImageKey: storageKey };
 	await db.update(s.product).set(patch).where(eq(s.product.id, productId));
+	if (oldKey && oldKey !== storageKey) {
+		await deleteStorageObjectIfUnreferenced(oldKey);
+	}
+	return { productId, storageKey, kind: role as 'profile' | 'cover' };
 }
 
 export async function addProductGalleryItems(
 	productId: number,
 	items: { storageKey: string; contentType: string; alt?: string }[]
 ) {
+	const inserted = [];
 	for (const item of items) {
-		await addProductGalleryItem({ productId, ...item });
+		inserted.push(await addProductGalleryItem({ productId, ...item }));
 	}
+	return inserted;
 }
 
 export async function addProductGalleryItem(input: {
@@ -79,17 +131,25 @@ export async function addProductGalleryItem(input: {
 		.limit(1);
 	const sortOrder = (last?.sortOrder ?? -1) + 1;
 	const mediaType = mediaKindFromMime(input.contentType);
-	await db.insert(s.productImage).values({
-		productId: input.productId,
-		storageKey: input.storageKey,
-		mediaType,
-		alt: input.alt,
-		sortOrder
-	});
+	const [row] = await db
+		.insert(s.productImage)
+		.values({
+			productId: input.productId,
+			storageKey: input.storageKey,
+			mediaType,
+			alt: input.alt,
+			sortOrder
+		})
+		.returning();
+	return row;
 }
 
 export async function removeProductGalleryItem(imageId: number) {
+	const [row] = await db.select().from(s.productImage).where(eq(s.productImage.id, imageId));
+	if (!row) throw new Error('Gallery item not found');
 	await db.delete(s.productImage).where(eq(s.productImage.id, imageId));
+	await deleteStorageObjectIfUnreferenced(row.storageKey);
+	return { imageId, storageKey: row.storageKey };
 }
 
 export async function setCategorySizeGuide(categoryId: number, sizeGuide: string) {

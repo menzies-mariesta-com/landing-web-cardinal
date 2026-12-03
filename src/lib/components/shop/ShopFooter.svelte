@@ -40,7 +40,7 @@
 					</li>
 				{/each}
 			</ul>
-			<p class="mt-2 text-xs text-ink-muted">Retail, Second, or Self-manufacture — how we source each item.</p>
+			<p class="mt-2 text-xs text-ink-muted">Retail, Second, or Cardinal — how we source each item.</p>
 		</div>
 		<div>
 			<p class="mb-2 font-semibold text-ink">Help</p>

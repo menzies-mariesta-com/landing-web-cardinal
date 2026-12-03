@@ -7,13 +7,16 @@ let ftsReady: boolean | null = null;
 export async function productFtsAvailable(): Promise<boolean> {
 	if (ftsReady !== null) return ftsReady;
 	try {
-		const rows = await db.execute(sql`
+		const result = await db.execute(sql`
 			SELECT column_name
 			FROM information_schema.columns
 			WHERE table_name = 'product' AND column_name = 'search_tsv'
 			LIMIT 1
 		`);
-		ftsReady = Array.isArray(rows) ? rows.length > 0 : Boolean(rows);
+		const dataRows = Array.isArray(result)
+			? result
+			: ((result as { rows?: unknown[] }).rows ?? []);
+		ftsReady = dataRows.length > 0;
 	} catch {
 		ftsReady = false;
 	}

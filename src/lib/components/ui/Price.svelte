@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { formatUsdCatalogCents } from '#lib/currency/money.ts';
+	import { formatCatalogMinor } from '#lib/currency/money.ts';
 	import {
+		DEFAULT_CATALOG_BASE_CURRENCY,
 		DEFAULT_USD_MMK_RATE,
+		parseCatalogBaseCurrency,
 		parseShopDisplayCurrency,
 		parseUsdMmkRate,
 		type ShopDisplayCurrency
@@ -16,7 +18,15 @@
 	const usdToMmk = $derived(
 		parseUsdMmkRate(String((page.data as { usdToMmk?: number }).usdToMmk ?? DEFAULT_USD_MMK_RATE))
 	);
-	const label = $derived(formatUsdCatalogCents(cents, display as ShopDisplayCurrency, usdToMmk));
+	const catalogBase = $derived(
+		parseCatalogBaseCurrency(
+			(page.data as { catalogBaseCurrency?: string }).catalogBaseCurrency ??
+				DEFAULT_CATALOG_BASE_CURRENCY
+		)
+	);
+	const label = $derived(
+		formatCatalogMinor(cents, catalogBase, display as ShopDisplayCurrency, usdToMmk)
+	);
 </script>
 
 <span class={className} data-i18n-feature="number-format">{label}</span>

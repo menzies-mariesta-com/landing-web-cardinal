@@ -23,7 +23,8 @@ import { normalizeCheckoutAddress } from '#lib/domain/checkout-address.ts';
 import { resolveCheckoutCouponCode } from '#lib/domain/checkout-coupon.ts';
 import { codFeeCentsForMethod, composeCheckoutTotalCents } from '#lib/domain/checkout-totals.ts';
 import { DEFAULT_USD_MMK_RATE, parseUsdMmkRate, SETTING_FX_USD_MMK } from '#lib/domain/currency.ts';
-import { formatUsdCatalogCents } from '#lib/currency/money.ts';
+import { alternateShopDisplayCurrency, formatCatalogMinor } from '#lib/currency/money.ts';
+import { getCatalogBaseCurrency } from '#lib/server/currency/catalog-base.ts';
 import { runOrderStatusSideEffects } from '#lib/server/orders/status-lifecycle.ts';
 
 export type CheckoutInput = {
@@ -56,12 +57,14 @@ async function configuredCodFeeCents(): Promise<number> {
 	return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
-async function secondaryDisplayLabel(usdCents: number): Promise<string | null> {
+async function secondaryDisplayLabel(catalogMinorTotal: number): Promise<string | null> {
 	if (!isSettingEnabled(await getSetting(SETTING_FEATURE_MULTI_CURRENCY, '0'))) return null;
-	const usdToMmk = parseUsdMmkRate(
-		await getSetting(SETTING_FX_USD_MMK, String(DEFAULT_USD_MMK_RATE))
-	);
-	return formatUsdCatalogCents(usdCents, 'MMK', usdToMmk);
+	const [catalogBase, usdToMmk] = await Promise.all([
+		getCatalogBaseCurrency(),
+		parseUsdMmkRate(await getSetting(SETTING_FX_USD_MMK, String(DEFAULT_USD_MMK_RATE)))
+	]);
+	const secondary = alternateShopDisplayCurrency(catalogBase);
+	return formatCatalogMinor(catalogMinorTotal, catalogBase, secondary, usdToMmk);
 }
 
 export async function previewCheckoutTotals(input: PreviewInput): Promise<CheckoutPreview> {
@@ -203,6 +206,8 @@ export async function placeOrder(input: CheckoutInput) {
 		const orderNumber = `CDL-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 		const giftMessage = input.giftMessage?.trim() || null;
 
+		const catalogBase = await getCatalogBaseCurrency();
+
 		const [created] = await tx
 			.insert(s.order)
 			.values({
@@ -211,6 +216,7 @@ export async function placeOrder(input: CheckoutInput) {
 				guestEmail: input.guestEmail.trim().toLowerCase(),
 				status: 'pending_confirmation',
 				paymentStatus: paymentStatusForMethod(paymentMethod),
+				currency: catalogBase,
 				subtotalCents: totals.subtotal,
 				discountCents: totals.discount,
 				shippingCents: totals.shipping,

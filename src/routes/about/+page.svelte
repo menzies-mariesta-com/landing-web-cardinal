@@ -3,7 +3,6 @@
 	import StorefrontSeoHead from '#lib/components/shop/StorefrontSeoHead.svelte';
 	import { webPageJsonLd } from '#lib/perf/storefront-seo.ts';
 	import { page } from '$app/state';
-	import StorefrontTrustStrip from '#lib/components/shop/StorefrontTrustStrip.svelte';
 	import { MARIESTA_SUPPORT_EMAIL } from '#lib/domain/policies.ts';
 	import { crumbs } from '#lib/storefront/breadcrumbs.ts';
 	import { I18N_STOREFRONT_ROUTE } from '#lib/i18n/routes/about.ts';
@@ -21,9 +20,7 @@
 	jsonLd={webPageJsonLd(page.url.origin, m.about_seo_title(), '/about')}
 />
 
-<StorefrontPageShell uxsRoute="/about" breadcrumbs={aboutCrumbs} showTrustBar={false}>
-	<StorefrontTrustStrip compact />
-
+<StorefrontPageShell uxsRoute="/about" breadcrumbs={aboutCrumbs}>
 	<div class="border-b border-border bg-gradient-to-b from-brand-soft/30 to-transparent">
 		<div class="c-container max-w-3xl py-10 md:py-14">
 			<p class="text-xs font-semibold tracking-widest text-brand uppercase">{m.about_kicker()}</p>

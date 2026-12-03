@@ -1,5 +1,18 @@
 import { formatMoney } from '#lib/format.ts';
+import { activeBcp47Locale } from '#lib/i18n/locale-bcp47.ts';
 
-export function formatOrderMoney(cents: number, currency: string): string {
-	return formatMoney(cents, currency);
+/** Order totals use catalog-base minor units (USD cents or whole MMK kyats). */
+export function formatOrderMoney(minor: number, currency: string, localeTag = activeBcp47Locale()): string {
+	if (currency === 'MMK') {
+		try {
+			return new Intl.NumberFormat(localeTag, {
+				style: 'currency',
+				currency: 'MMK',
+				maximumFractionDigits: 0
+			}).format(minor);
+		} catch {
+			return `MMK ${minor.toLocaleString(localeTag)}`;
+		}
+	}
+	return formatMoney(minor, currency, localeTag);
 }

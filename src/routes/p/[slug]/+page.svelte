@@ -33,20 +33,17 @@
 		reviewUploadBusy = true;
 		try {
 			for (const file of Array.from(files).slice(0, 5 - reviewImageKeys.length)) {
-				const res = await fetch('/api/reviews/presign', {
+				const body = new FormData();
+				body.set('file', file);
+				body.set('productId', String(data.product.id));
+				const res = await fetch('/api/reviews/blob', {
 					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
 					credentials: 'same-origin',
-					body: JSON.stringify({
-						productId: data.product.id,
-						contentType: file.type,
-						contentLength: file.size
-					})
+					body
 				});
 				if (!res.ok) continue;
-				const { url, key } = (await res.json()) as { url: string; key: string };
-				const put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
-				if (put.ok) reviewImageKeys = [...reviewImageKeys, key];
+				const { key } = (await res.json()) as { key: string };
+				reviewImageKeys = [...reviewImageKeys, key];
 			}
 		} finally {
 			reviewUploadBusy = false;
