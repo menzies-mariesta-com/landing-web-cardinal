@@ -7,10 +7,10 @@ import { createS3Client } from '../storage';
 config();
 
 const hasStorageEnv = Boolean(
-	process.env.AWS_ACCESS_KEY_ID &&
-		process.env.AWS_SECRET_ACCESS_KEY &&
-		process.env.AWS_ENDPOINT_URL_S3 &&
-		process.env.AWS_REGION
+	process.env.S3_ACCESS_KEY_ID &&
+		process.env.S3_SECRET_ACCESS_KEY &&
+		process.env.S3_ENDPOINT_URL &&
+		process.env.S3_REGION
 );
 
 describe.runIf(hasStorageEnv)('browser presigned PUT', () => {

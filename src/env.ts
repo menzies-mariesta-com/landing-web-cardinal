@@ -6,19 +6,19 @@ export const variables = defineEnvVars({
 		description: 'Direct Postgres URL for migrations (no pooler).',
 		schema: (value) => value
 	},
-	AWS_ACCESS_KEY_ID: {
-		description: 'Neon Object Storage access key.',
+	S3_ACCESS_KEY_ID: {
+		description: 'Neon Object Storage access key (not AWS_* — reserved on Netlify).',
 		schema: (value) => value
 	},
-	AWS_SECRET_ACCESS_KEY: {
+	S3_SECRET_ACCESS_KEY: {
 		description: 'Neon Object Storage secret key.',
 		schema: (value) => value
 	},
-	AWS_ENDPOINT_URL_S3: {
-		description: 'Neon Object Storage S3 endpoint.',
+	S3_ENDPOINT_URL: {
+		description: 'Neon Object Storage S3-compatible endpoint URL.',
 		schema: (value) => value
 	},
-	AWS_REGION: {
+	S3_REGION: {
 		description: 'Neon Object Storage region.',
 		schema: (value) => value
 	},

@@ -64,7 +64,7 @@ Open the dev server URL (default `http://localhost:5173`). Paraglide messages ar
 - `ORIGIN` — public site URL (auth callbacks)
 - `BETTER_AUTH_SECRET` — signing secret (use a strong value in production)
 
-Object storage (`AWS_*`), email (`TRANSACTIONAL_EMAIL_*`), and OAuth keys are optional until you need uploads, mail, or social login.
+Object storage (`S3_*`), email (`TRANSACTIONAL_EMAIL_*`), and OAuth keys are optional until you need uploads, mail, or social login.
 
 ## Project layout
 

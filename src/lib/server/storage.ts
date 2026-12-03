@@ -1,30 +1,30 @@
 import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import {
-	AWS_ACCESS_KEY_ID,
-	AWS_ENDPOINT_URL_S3,
-	AWS_REGION,
-	AWS_SECRET_ACCESS_KEY
+	S3_ACCESS_KEY_ID,
+	S3_ENDPOINT_URL,
+	S3_REGION,
+	S3_SECRET_ACCESS_KEY
 } from '$app/env/private';
 
 export const UPLOADS_BUCKET = 'uploads';
 
 function s3Client(): S3Client {
 	if (
-		!AWS_ACCESS_KEY_ID ||
-		!AWS_SECRET_ACCESS_KEY ||
-		!AWS_ENDPOINT_URL_S3 ||
-		!AWS_REGION
+		!S3_ACCESS_KEY_ID ||
+		!S3_SECRET_ACCESS_KEY ||
+		!S3_ENDPOINT_URL ||
+		!S3_REGION
 	) {
 		throw new Error('Object storage is not configured');
 	}
 
 	return new S3Client({
 		forcePathStyle: true,
-		region: AWS_REGION,
-		endpoint: AWS_ENDPOINT_URL_S3,
+		region: S3_REGION,
+		endpoint: S3_ENDPOINT_URL,
 		credentials: {
-			accessKeyId: AWS_ACCESS_KEY_ID,
-			secretAccessKey: AWS_SECRET_ACCESS_KEY
+			accessKeyId: S3_ACCESS_KEY_ID,
+			secretAccessKey: S3_SECRET_ACCESS_KEY
 		},
 		// Browser PUTs via presigned URLs cannot send SDK checksum headers/query params.
 		requestChecksumCalculation: 'WHEN_REQUIRED',
