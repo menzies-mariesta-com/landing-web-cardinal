@@ -3,7 +3,8 @@
 
 [build]
   command = "npm run build"
-  publish = ".netlify"
+  # Client/prerendered assets (adapter-netlify >=7). SSR/edge live under .netlify/v1/.
+  publish = "build"
 
 [build.environment]
   NODE_VERSION = "22"
