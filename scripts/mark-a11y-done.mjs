@@ -38,7 +38,9 @@ for (const line of yaml.split('\n')) {
 }
 if (current) items.push(current);
 
-const storefrontPaths = new Set(surfaces.storefrontRoutes.map((r) => r.path));
+const routeSets = ['storefrontRoutes', 'accountRoutes', 'authRoutes', 'adminRoutes'].map(
+	(key) => new Set((surfaces[key] ?? []).map((r) => r.path))
+);
 const homeSections = new Set(surfaces.homeSections.map((h) => h.name));
 
 const eligible = new Set();
@@ -48,7 +50,7 @@ for (const it of items) {
 		eligible.add(it.id);
 		continue;
 	}
-	if (it.route && storefrontPaths.has(it.route)) {
+	if (it.route && routeSets.some((set) => set.has(it.route))) {
 		eligible.add(it.id);
 		continue;
 	}

@@ -11,6 +11,7 @@
 		adminUxImplementedForPath,
 		adminUxRouteLabel
 	} from '#lib/admin/ux-route-registry.ts';
+	import { a11yRouteLabel } from '#lib/a11y/a11y-route-registry.ts';
 	import AdminAuditTrailLink from '#lib/components/admin/AdminAuditTrailLink.svelte';
 	import AdminDateTime from '#lib/components/admin/AdminDateTime.svelte';
 	import AdminKeyboardShortcuts from '#lib/components/admin/AdminKeyboardShortcuts.svelte';
@@ -21,6 +22,7 @@
 	let { data, children }: LayoutProps = $props();
 
 	const admRoute = $derived(adminUxRouteLabel(page.url.pathname));
+	const a11yRoute = $derived(a11yRouteLabel(page.url.pathname));
 	const admImplemented = $derived(adminUxImplementedForPath(page.url.pathname));
 	const localeSampleAt = new Date();
 
@@ -106,7 +108,7 @@
 			{#if meta.description}
 				<p class="mb-6 max-w-3xl text-sm text-ink-muted">{meta.description}</p>
 			{/if}
-			<AdminUxShell route={admRoute} implemented={admImplemented}>
+			<AdminUxShell route={admRoute} a11yRoute={a11yRoute} implemented={admImplemented}>
 				{@render children()}
 			</AdminUxShell>
 		</main>

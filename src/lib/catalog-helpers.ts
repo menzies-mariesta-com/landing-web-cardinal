@@ -1,5 +1,6 @@
 import { publicUrlForKey } from '#lib/server/storage/products.ts';
 import type * as schema from '#lib/server/db/schema';
+import { parseProductPriceCurrency, type CatalogBaseCurrency } from '#lib/domain/currency.ts';
 
 type ProductRow = typeof schema.product.$inferSelect;
 type VariantRow = typeof schema.productVariant.$inferSelect;
@@ -33,6 +34,7 @@ export function productCardPayload(product: ProductRow, variants: VariantRow[], 
 			reviewCount: product.reviewCount
 		},
 		minPriceCents: minVariantPrice(variants.filter((v) => v.productId === product.id)),
+		priceCurrency: parseProductPriceCurrency(product.priceCurrency) as CatalogBaseCurrency,
 		imageUrl: key ? publicUrlForKey(key) : '/placeholder-product.webp'
 	};
 }

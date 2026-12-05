@@ -6,6 +6,8 @@ export type SendEmailInput = {
 	subject: string;
 	text: string;
 	html?: string;
+	/** Buyer or requester address for support inbox reply threading. */
+	replyTo?: string;
 };
 
 /** Send via Resend-compatible HTTP API when configured; otherwise log in dev only. */
@@ -33,7 +35,8 @@ export async function sendTransactionalEmail(input: SendEmailInput): Promise<voi
 			to: [input.to],
 			subject: input.subject,
 			text: input.text,
-			html: input.html ?? `<pre>${input.text}</pre>`
+			html: input.html ?? `<pre>${input.text}</pre>`,
+			...(input.replyTo?.trim() ? { reply_to: input.replyTo.trim() } : {})
 		})
 	});
 

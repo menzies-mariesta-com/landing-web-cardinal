@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { catalogPriceBoundsCents, listCategories, listProducts } from '#lib/server/catalog/index.ts';
+import { catalogPriceBoundsForDisplay, listCategories, listProducts } from '#lib/server/catalog/index.ts';
 import { productCardPayload } from '#lib/catalog-helpers.ts';
 import type { LineageTag } from '#lib/domain/enums.ts';
 import { displayMajorToCatalogMinor } from '#lib/currency/money.ts';
@@ -14,28 +14,37 @@ export const load: PageServerLoad = async ({ url, parent }) => {
 	const disp = displayCurrency as ShopDisplayCurrency;
 	const minRaw = url.searchParams.get('min');
 	const maxRaw = url.searchParams.get('max');
-	const min = minRaw
-		? displayMajorToCatalogMinor(Number(minRaw), disp, catalogBaseCurrency, usdToMmk)
+	const minPriceUsdCents = minRaw
+		? displayMajorToCatalogMinor(Number(minRaw), disp, 'USD', usdToMmk)
 		: undefined;
-	const max = maxRaw
-		? displayMajorToCatalogMinor(Number(maxRaw), disp, catalogBaseCurrency, usdToMmk)
+	const maxPriceUsdCents = maxRaw
+		? displayMajorToCatalogMinor(Number(maxRaw), disp, 'USD', usdToMmk)
+		: undefined;
+	const sliderMinCents = minRaw
+		? displayMajorToCatalogMinor(Number(minRaw), disp, disp, usdToMmk)
+		: undefined;
+	const sliderMaxCents = maxRaw
+		? displayMajorToCatalogMinor(Number(maxRaw), disp, disp, usdToMmk)
 		: undefined;
 	const minRating = url.searchParams.get('rating') ? Number(url.searchParams.get('rating')) : undefined;
 	const page = Number(url.searchParams.get('page') ?? '1');
 
-	const priceBounds = await catalogPriceBoundsCents();
+	const priceBounds = await catalogPriceBoundsForDisplay(disp, usdToMmk);
 	const allCategories = await listCategories();
 	const rootCategories = allCategories
 		.filter((c) => !c.parentId)
 		.map((c) => ({ slug: c.slug, name: c.name }));
 
+	const seller = url.searchParams.get('seller') ?? undefined;
 	const result = await listProducts({
 		lineage: lineage ?? undefined,
 		categorySlug: category,
+		organizationSlug: seller,
 		q,
 		sort,
-		minPriceCents: min,
-		maxPriceCents: max,
+		minPriceUsdCents,
+		maxPriceUsdCents,
+		usdToMmk,
 		minRating,
 		page
 	});
@@ -47,8 +56,9 @@ export const load: PageServerLoad = async ({ url, parent }) => {
 		pageSize: result.pageSize,
 		rootCategories,
 		priceBounds,
+		sliderMinCents,
+		sliderMaxCents,
 		displayCurrency,
-		catalogBaseCurrency,
 		usdToMmk,
 		filters: {
 			lineage,

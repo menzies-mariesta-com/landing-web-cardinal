@@ -14,6 +14,7 @@
 	import Price from '#lib/components/ui/Price.svelte';
 	import { LINEAGE_NAV, LINEAGE_TAG_LABELS } from '#lib/domain/lineage.ts';
 	import type { LineageTag } from '#lib/domain/enums.ts';
+	import { parseProductPriceCurrency } from '#lib/domain/currency.ts';
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
 
@@ -125,7 +126,13 @@
 								</AdminIfCan>
 							{/if}
 						</td>
-						<td class="text-right">{#if v}<Price cents={v.priceCents} />{:else}—{/if}</td>
+						<td class="text-right">
+							{#if v}
+								<Price cents={v.priceCents} catalogBase={parseProductPriceCurrency(p.priceCurrency)} />
+							{:else}
+								—
+							{/if}
+						</td>
 						<td class="text-right font-medium">{v?.stockQty ?? '—'}</td>
 						<td>
 							{#if v}

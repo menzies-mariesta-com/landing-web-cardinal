@@ -7,8 +7,10 @@
 		Shield,
 		Bell,
 		Heart,
+		Sparkles,
 		Settings2,
-		Store
+		Store,
+		Scale
 	} from '@lucide/svelte';
 	import AccountMobileNav from '#lib/components/account/AccountMobileNav.svelte';
 	import AccountUxShell from '#lib/components/account/AccountUxShell.svelte';
@@ -18,6 +20,7 @@
 		accountUxImplementedForPath,
 		accountUxRouteLabel
 	} from '#lib/account/ux-route-registry.ts';
+	import { a11yRouteLabel } from '#lib/a11y/a11y-route-registry.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -28,12 +31,26 @@
 			{ href: '/account/orders', label: 'Orders', icon: Package },
 			{ href: '/account/addresses', label: 'Addresses', icon: MapPin },
 			{ href: '/account/wishlist', label: 'Wish list', icon: Heart },
+			{ href: '/account/membership', label: 'Membership', icon: Sparkles },
 			{
 				href: '/account/notifications',
 				label: data.unreadNotifications ? `Notifications (${data.unreadNotifications})` : 'Notifications',
 				icon: Bell
 			},
 			{ href: '/account/security', label: 'Security & 2FA', icon: Shield },
+			{ href: '/account/partnership', label: 'Seller application', icon: Store },
+			{ href: '/account/disputes', label: 'Disputes', icon: Scale },
+			...(data.sellerOrganization
+				? [
+						{
+							href: '/seller',
+							label: 'Seller dashboard',
+							icon: Store,
+							highlight: true as const,
+							external: true as const
+						}
+					]
+				: []),
 			...(data.isAdmin
 				? [
 						{
@@ -51,6 +68,7 @@
 	const mobileNavItems = $derived(nav.map(({ href, label }) => ({ href, label })));
 
 	const uxaRoute = $derived(accountUxRouteLabel(page.url.pathname));
+	const a11yRoute = $derived(a11yRouteLabel(page.url.pathname));
 	const uxaImplemented = $derived(accountUxImplementedForPath(page.url.pathname));
 
 	function isActive(href: string) {
@@ -167,7 +185,7 @@
 				/>
 			</div>
 			<SessionExpiryNotice expiresAt={data.sessionExpiresAt} />
-			<AccountUxShell route={uxaRoute} implemented={uxaImplemented}>
+			<AccountUxShell route={uxaRoute} a11yRoute={a11yRoute} implemented={uxaImplemented}>
 				{@render children()}
 			</AccountUxShell>
 		</div>

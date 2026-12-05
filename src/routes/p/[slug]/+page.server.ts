@@ -7,8 +7,13 @@ import {
 	listQuestions,
 	addQuestion,
 	listHelpfulVotesForUser,
-	reportReview
+	reportReview,
+	productRatingHistogram
 } from '#lib/server/reviews/index.ts';
+import {
+	coerceProductHighlights,
+	coerceProductSpecSections
+} from '#lib/domain/product-pdp.ts';
 import { userMayReviewProduct, verifiedOrderLineForProduct } from '#lib/server/reviews/eligibility.ts';
 import { addToCart } from '#lib/server/cart/index.ts';
 import { productCardPayload } from '#lib/catalog-helpers.ts';
@@ -24,6 +29,7 @@ import { listActiveFlashSales } from '#lib/server/shop/flash-sales.ts';
 import { preferencesAllowed } from '#lib/domain/shop-cookies.ts';
 import { verifyProductPreviewToken } from '#lib/server/admin/preview-tokens.ts';
 import { catalogMinorToDisplayMajorString } from '#lib/currency/money.ts';
+import { parseProductPriceCurrency } from '#lib/domain/currency.ts';
 
 export const load: PageServerLoad = async ({ params, url, parent, cookies }) => {
 	const layout = await parent();
@@ -89,10 +95,11 @@ export const load: PageServerLoad = async ({ params, url, parent, cookies }) => 
 	}
 	const minPrice = Math.min(...detail.variants.map((v) => v.priceCents));
 	const jsonPriceCurrency = layout.displayCurrency;
+	const productPriceCurrency = parseProductPriceCurrency(detail.product.priceCurrency);
 	const jsonPriceAmount = catalogMinorToDisplayMajorString(
 		minPrice,
 		layout.displayCurrency,
-		layout.catalogBaseCurrency,
+		productPriceCurrency,
 		layout.usdToMmk
 	);
 	const jsonLd = {
@@ -130,6 +137,11 @@ export const load: PageServerLoad = async ({ params, url, parent, cookies }) => 
 		? await userMayReviewProduct(layout.user.id, detail.product.id)
 		: false;
 
+	const ratingHistogram = await productRatingHistogram(detail.product.id);
+	const highlights = coerceProductHighlights(detail.product.highlights);
+	const specSections = coerceProductSpecSections(detail.product.specSections);
+	const boxContents = detail.product.boxContents?.trim() || null;
+
 	return {
 		...detail,
 		inCompareList: compareSlugs.includes(params.slug),
@@ -149,7 +161,11 @@ export const load: PageServerLoad = async ({ params, url, parent, cookies }) => 
 		related: relatedCards,
 		cartId: layout.cartId,
 		canReview,
-		draftPreview
+		draftPreview,
+		highlights,
+		specSections,
+		boxContents,
+		ratingHistogram
 	};
 };
 

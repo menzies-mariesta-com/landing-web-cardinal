@@ -15,8 +15,6 @@
 		user,
 		isAdmin = false,
 		displayCurrency = 'MMK' as 'USD' | 'MMK',
-		catalogBaseCurrency = 'USD' as 'USD' | 'MMK',
-		multiCurrencyEnabled = false,
 		categoryTree = [] as CategoryNavNode[]
 	}: {
 		cartCount?: number;
@@ -24,8 +22,6 @@
 		user?: { name: string; email: string } | null;
 		isAdmin?: boolean;
 		displayCurrency?: 'USD' | 'MMK';
-		catalogBaseCurrency?: 'USD' | 'MMK';
-		multiCurrencyEnabled?: boolean;
 		categoryTree?: CategoryNavNode[];
 	} = $props();
 
@@ -55,11 +51,7 @@
 
 		<nav class="relative z-30 flex shrink-0 items-center gap-2 text-sm" aria-label="Account and cart">
 			<LocaleSwitcher />
-			<CurrencySwitcher
-				currency={displayCurrency}
-				catalogBaseCurrency={catalogBaseCurrency}
-				multiCurrencyEnabled={multiCurrencyEnabled}
-			/>
+			<CurrencySwitcher currency={displayCurrency} />
 			{#if user}
 				<HoverMenu align="right">
 					{#snippet trigger()}
@@ -77,6 +69,7 @@
 							<a class="block px-4 py-2 text-ink no-underline hover:bg-surface-muted" href="/account">Your account</a>
 							<a class="block px-4 py-2 text-ink no-underline hover:bg-surface-muted" href="/account/orders">Orders</a>
 							<a class="block px-4 py-2 text-ink no-underline hover:bg-surface-muted" href="/account/wishlist">Wishlist</a>
+							<a class="block px-4 py-2 text-ink no-underline hover:bg-surface-muted" href="/sell">{m.shop_pricing_seller()}</a>
 							{#if isAdmin}
 								<a
 									class="block px-4 py-2 text-ink no-underline hover:bg-surface-muted"
@@ -168,6 +161,34 @@
 								{line.label}
 							</a>
 						{/each}
+					</div>
+				{/snippet}
+			</HoverMenu>
+
+			<HoverMenu panelClass="min-w-[11rem] py-1">
+				{#snippet trigger()}
+					<button
+						type="button"
+						class="flex shrink-0 cursor-pointer items-center gap-1 rounded-sm px-1 font-semibold hover:text-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
+					>
+						{m.shop_pricing()}
+						<ChevronDown size={16} aria-hidden="true" />
+					</button>
+				{/snippet}
+				{#snippet menu()}
+					<div>
+						<a
+							class="block px-3 py-2 text-sm text-ink no-underline hover:bg-surface-muted"
+							href="/pricing"
+						>
+							{m.shop_pricing_consumer()}
+						</a>
+						<a
+							class="block px-3 py-2 text-sm text-ink no-underline hover:bg-surface-muted"
+							href="/sell"
+						>
+							{m.shop_pricing_seller()}
+						</a>
 					</div>
 				{/snippet}
 			</HoverMenu>

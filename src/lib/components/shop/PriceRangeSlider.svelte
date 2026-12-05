@@ -117,7 +117,7 @@
 	</div>
 	<p class="text-[11px] text-ink-muted">
 		Range across active listings: {floor.toLocaleString()} – {ceiling.toLocaleString()} {unit}
-		<span class="block">Catalog base currency: {catalogBaseCurrency}</span>
+		<span class="block">Prices shown in {displayCurrency}</span>
 	</p>
 </div>
 

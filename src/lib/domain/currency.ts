@@ -43,3 +43,8 @@ export function parseCatalogBaseCurrency(raw: string | undefined | null): Catalo
 	if (raw === 'USD') return 'USD';
 	return DEFAULT_CATALOG_BASE_CURRENCY;
 }
+
+/** Per-product price entry currency (same codes as catalog base). */
+export function parseProductPriceCurrency(raw: string | undefined | null): CatalogBaseCurrency {
+	return parseCatalogBaseCurrency(raw);
+}

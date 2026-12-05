@@ -1,17 +1,37 @@
-import { neon } from '@neondatabase/serverless';
-import { drizzle } from 'drizzle-orm/neon-http';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
+import { createDrizzle } from './create-client.ts';
 import {
 	RETIRED_CATEGORY_SLUGS,
 	STORE_ROOT_CATEGORIES,
 	STORE_SUBCATEGORIES
 } from '#lib/domain/store-categories.ts';
+import type { SellerPermission } from '#lib/domain/seller-permissions.ts';
 import * as schema from './schema.ts';
+
+const STARTER_DASHBOARD_PERMISSIONS = [
+	'dashboard:view',
+	'products:view',
+	'products:create',
+	'products:adjust_stock',
+	'orders:view',
+	'orders:ship',
+	'settings:view'
+] as const satisfies readonly SellerPermission[];
+
+const GROWTH_DASHBOARD_PERMISSIONS = [
+	...STARTER_DASHBOARD_PERMISSIONS,
+	'payouts:view',
+	'settings:save',
+	'team:view',
+	'team:invite',
+	'disputes:view',
+	'disputes:reply'
+] as const satisfies readonly SellerPermission[];
 
 const dbUrl = process.env.DATABASE_URL;
 if (!dbUrl) throw new Error('DATABASE_URL required');
 
-const db = drizzle(neon(dbUrl), { schema });
+const db = createDrizzle(dbUrl);
 
 const lineages = ['relic', 'archive', 'genesis'] as const;
 
@@ -38,8 +58,141 @@ async function ensureCategory(
 	return row.id;
 }
 
+async function ensureMembershipCatalog() {
+	const [plus] = await db.select().from(schema.membershipPlan).where(eq(schema.membershipPlan.slug, 'plus')).limit(1);
+	let planId = plus?.id;
+	if (!plus) {
+		const [created] = await db
+			.insert(schema.membershipPlan)
+			.values({
+				slug: 'plus',
+				name: 'Cardinal Plus',
+				tagline: 'Member pricing on every order',
+				benefits: [
+					'5% off eligible catalog items',
+					'Member savings at checkout',
+					'Cancel anytime'
+				],
+				percentOffBps: 500,
+				freeShipping: false,
+				sortOrder: 0,
+				highlight: true,
+				isActive: true
+			})
+			.returning();
+		planId = created.id;
+	}
+	if (!planId) return;
+	for (const [interval, amountCents] of [
+		['month', 499],
+		['year', 4990]
+	] as const) {
+		const [price] = await db
+			.select()
+			.from(schema.membershipPlanPrice)
+			.where(
+				and(
+					eq(schema.membershipPlanPrice.planId, planId),
+					eq(schema.membershipPlanPrice.interval, interval)
+				)
+			)
+			.limit(1);
+		if (!price) {
+			await db.insert(schema.membershipPlanPrice).values({
+				planId,
+				interval,
+				amountCents,
+				currency: 'USD',
+				isActive: true
+			});
+		}
+	}
+}
+
+async function ensurePartnershipCatalog() {
+	const plans = [
+		{
+			slug: 'starter',
+			name: 'Starter',
+			tagline: 'List up to 50 SKUs',
+			monthlyFeeCents: 0,
+			commissionBps: 1000,
+			features: ['50 products', 'Standard support', 'Cardinal checkout'],
+			dashboardPermissions: [...STARTER_DASHBOARD_PERMISSIONS],
+			sortOrder: 0
+		},
+		{
+			slug: 'growth',
+			name: 'Growth',
+			tagline: 'Scale your catalog',
+			monthlyFeeCents: 2900,
+			commissionBps: 800,
+			features: ['Unlimited products', 'Priority review', 'Seller analytics'],
+			dashboardPermissions: [...GROWTH_DASHBOARD_PERMISSIONS],
+			sortOrder: 1
+		}
+	] as const;
+
+	for (const p of plans) {
+		const [existing] = await db
+			.select()
+			.from(schema.partnershipPlan)
+			.where(eq(schema.partnershipPlan.slug, p.slug))
+			.limit(1);
+		if (existing) {
+			await db
+				.update(schema.partnershipPlan)
+				.set({
+					name: p.name,
+					tagline: p.tagline,
+					monthlyFeeCents: p.monthlyFeeCents,
+					commissionBps: p.commissionBps,
+					features: [...p.features],
+					dashboardPermissions: [...p.dashboardPermissions],
+					sortOrder: p.sortOrder,
+					isActive: true
+				})
+				.where(eq(schema.partnershipPlan.id, existing.id));
+		} else {
+			await db.insert(schema.partnershipPlan).values({
+				slug: p.slug,
+				name: p.name,
+				tagline: p.tagline,
+				monthlyFeeCents: p.monthlyFeeCents,
+				commissionBps: p.commissionBps,
+				features: [...p.features],
+				dashboardPermissions: [...p.dashboardPermissions],
+				sortOrder: p.sortOrder,
+				isActive: true
+			});
+		}
+	}
+}
+
+async function ensurePlatformOrganization() {
+	const [existing] = await db
+		.select()
+		.from(schema.organization)
+		.where(eq(schema.organization.slug, 'cardinal'));
+	if (existing) return existing.id;
+	const [row] = await db
+		.insert(schema.organization)
+		.values({
+			slug: 'cardinal',
+			displayName: 'Cardinal',
+			status: 'active',
+			isPlatform: true,
+			description: 'Official Cardinal storefront'
+		})
+		.returning();
+	return row.id;
+}
+
 async function main() {
 	console.log('Seeding Cardinal…');
+	const platformOrgId = await ensurePlatformOrganization();
+	await ensureMembershipCatalog();
+	await ensurePartnershipCatalog();
 
 	if (RETIRED_CATEGORY_SLUGS.length) {
 		await db
@@ -129,6 +282,7 @@ async function main() {
 			const [product] = await db
 				.insert(schema.product)
 				.values({
+					organizationId: platformOrgId,
 					slug,
 					title,
 					description: `MARIESTA Cardinal ${lineage} lineage tag · item ${i}.`,
@@ -256,17 +410,15 @@ async function main() {
 				paymentMethod: 'cod'
 			})
 			.returning();
-		const [line] = await db
-			.insert(schema.orderLine)
-			.values({
-				orderId: demoOrder.id,
-				variantId: demoVariant.id,
-				titleSnapshot: demoProduct?.title ?? 'Demo item',
-				skuSnapshot: demoVariant.sku,
-				unitPriceCents: demoVariant.priceCents,
-				qty: 1
-			})
-			.returning();
+		await db.insert(schema.orderLine).values({
+			orderId: demoOrder.id,
+			organizationId: demoProduct?.organizationId ?? platformOrgId,
+			variantId: demoVariant.id,
+			titleSnapshot: demoProduct?.title ?? 'Demo item',
+			skuSnapshot: demoVariant.sku,
+			unitPriceCents: demoVariant.priceCents,
+			qty: 1
+		});
 		await db.insert(schema.orderEvent).values({
 			orderId: demoOrder.id,
 			type: 'placed',
@@ -285,7 +437,6 @@ async function main() {
 			status: 'succeeded',
 			amountCents: subtotal
 		});
-		void line;
 	}
 
 	console.log(`Seeded ${n} product slots across ${STORE_ROOT_CATEGORIES.length} categories.`);

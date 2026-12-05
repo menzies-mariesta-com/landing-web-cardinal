@@ -3,7 +3,8 @@ import {
 	catalogMinorToDisplayMajor,
 	displayMajorToCatalogMinor,
 	formatCatalogMinor,
-	parseAdminPriceToCatalogMinor
+	parseAdminPriceToCatalogMinor,
+	sumCatalogLinesInSettlementMinor
 } from '#lib/currency/money.ts';
 
 const RATE = 2100;
@@ -44,6 +45,32 @@ describe('displayMajorToCatalogMinor round-trip', () => {
 	it('display MMK on USD base catalog', () => {
 		const minor = displayMajorToCatalogMinor(21000, 'MMK', 'USD', RATE);
 		expect(minor).toBe(1000);
+	});
+});
+
+describe('sumCatalogLinesInSettlementMinor', () => {
+	it('sums mixed USD and MMK catalog lines in MMK settlement', () => {
+		const total = sumCatalogLinesInSettlementMinor(
+			[
+				{ minor: 1000, qty: 1, lineCatalogBase: 'USD' },
+				{ minor: 21000, qty: 1, lineCatalogBase: 'MMK' }
+			],
+			'MMK',
+			RATE
+		);
+		expect(total).toBe(42000);
+	});
+
+	it('sums mixed lines in USD settlement', () => {
+		const total = sumCatalogLinesInSettlementMinor(
+			[
+				{ minor: 1000, qty: 2, lineCatalogBase: 'USD' },
+				{ minor: 21000, qty: 1, lineCatalogBase: 'MMK' }
+			],
+			'USD',
+			RATE
+		);
+		expect(total).toBe(3000);
 	});
 });
 

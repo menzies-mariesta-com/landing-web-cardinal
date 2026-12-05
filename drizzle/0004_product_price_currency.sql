@@ -1,0 +1,1 @@
+ALTER TABLE "product" ADD COLUMN IF NOT EXISTS "price_currency" text DEFAULT 'USD' NOT NULL;

@@ -32,6 +32,12 @@ export function accountUxImplementedForPath(pathname: string): AccountUxCheck[] 
 	if (pathname === '/account/notifications') {
 		return [...base, 'pagination', 'confirm-destructive'];
 	}
+	if (pathname === '/account/membership') {
+		return [...base, 'confirm-destructive', 'status-badges'];
+	}
+	if (pathname === '/account/partnership') {
+		return [...base, 'confirm-destructive', 'status-badges'];
+	}
 	if (pathname.startsWith('/invite/')) {
 		return [
 			...base,

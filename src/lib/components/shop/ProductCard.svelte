@@ -7,10 +7,12 @@
 	let {
 		product,
 		minPriceCents,
+		priceCurrency,
 		imageUrl = '/placeholder-product.webp'
 	}: {
 		product: { slug: string; title: string; lineageTag: string; avgRating: number; reviewCount: number };
 		minPriceCents: number;
+		priceCurrency: 'USD' | 'MMK';
 		imageUrl?: string;
 	} = $props();
 
@@ -47,7 +49,7 @@
 			</div>
 		{/if}
 		<p class="mt-auto text-sm font-medium text-ink sm:text-base">
-			<Price cents={minPriceCents} />
+			<Price cents={minPriceCents} catalogBase={priceCurrency} />
 		</p>
 	</div>
 </a>

@@ -21,6 +21,7 @@ import {
 	sectionEmptyMessage,
 	sectionTitle
 } from '#lib/domain/home-merchandising.ts';
+import { HERO_EDITORIAL_VIDEO_SRC } from '#lib/domain/hero-editorial.ts';
 import { itemListJsonLd, organizationJsonLd, type JsonLd } from '#lib/perf/storefront-seo.ts';
 
 const CATEGORY_PLACEHOLDER = '/placeholder-product.webp';
@@ -78,7 +79,12 @@ export const load: PageServerLoad = async ({ cookies, parent, url }) => {
 
 	const byCategory = await Promise.all(
 		dbRoots.map(async (root) => {
-			const res = await listProducts({ categorySlug: root.slug, pageSize: 12, sort: 'newest' });
+			const res = await listProducts({
+				categorySlug: root.slug,
+				categoryIncludeDescendants: true,
+				pageSize: 12,
+				sort: 'newest'
+			});
 			return {
 				slug: root.slug,
 				name: root.name,
@@ -159,8 +165,10 @@ export const load: PageServerLoad = async ({ cookies, parent, url }) => {
 			featured: isSectionEnabled(merch, 'featured'),
 			syndicatedReviews: isSectionEnabled(merch, 'syndicated-reviews'),
 			marquee: isSectionEnabled(merch, 'category-marquee'),
-			lineageTags: isSectionEnabled(merch, 'lineage-tags')
+			lineageTags: isSectionEnabled(merch, 'lineage-tags'),
+			editorialVideo: isSectionEnabled(merch, 'editorial-video')
 		},
+		editorialVideoSrc: HERO_EDITORIAL_VIDEO_SRC,
 		editorialVideoNote: merch.editorialVideoNote,
 		seoJsonLd
 	};

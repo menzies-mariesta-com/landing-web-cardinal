@@ -1,11 +1,33 @@
 import { db } from '#lib/server/db/index.ts';
 import * as s from '#lib/server/db/schema';
+import type { CatalogBaseCurrency } from '#lib/domain/currency.ts';
 import type { LineageTag, ProductStatus } from '#lib/domain/enums.ts';
-import { desc, eq, or } from 'drizzle-orm';
+import {
+	coerceProductHighlights,
+	coerceProductSpecSections,
+	searchDocumentFromPdp,
+	type ProductPdpContent
+} from '#lib/domain/product-pdp.ts';
+import { and, desc, eq, or } from 'drizzle-orm';
+import { getPlatformOrganizationId } from '#lib/server/organization/index.ts';
 import {
 	deleteStorageObject,
 	mediaKindFromMime
 } from '#lib/server/storage/products.ts';
+
+function buildSearchDocument(input: {
+	title: string;
+	description: string;
+	sku: string;
+	highlights?: string[];
+}): string {
+	return searchDocumentFromPdp({
+		title: input.title,
+		description: input.description,
+		sku: input.sku,
+		highlights: input.highlights ?? []
+	});
+}
 
 export async function createProduct(input: {
 	slug: string;
@@ -16,17 +38,34 @@ export async function createProduct(input: {
 	categoryIds?: number[];
 	sku: string;
 	priceCents: number;
+	priceCurrency: CatalogBaseCurrency;
 	stockQty: number;
+	highlights?: string[];
+	specSections?: ProductPdpContent['specSections'];
+	boxContents?: string | null;
+	organizationId?: number;
 }) {
+	const highlights = input.highlights ?? [];
+	const organizationId = input.organizationId ?? (await getPlatformOrganizationId());
 	const [product] = await db
 		.insert(s.product)
 		.values({
+			organizationId,
 			slug: input.slug,
 			title: input.title,
 			description: input.description,
+			highlights,
+			specSections: input.specSections ?? [],
+			boxContents: input.boxContents?.trim() || null,
 			lineageTag: input.lineageTag,
+			priceCurrency: input.priceCurrency,
 			status: input.status ?? 'active',
-			searchDocument: `${input.title} ${input.description} ${input.sku}`
+			searchDocument: buildSearchDocument({
+				title: input.title,
+				description: input.description,
+				sku: input.sku,
+				highlights
+			})
 		})
 		.returning();
 
@@ -43,6 +82,49 @@ export async function createProduct(input: {
 		);
 	}
 	return product;
+}
+
+export async function updateProductPdpContent(
+	productId: number,
+	content: ProductPdpContent & { description: string }
+) {
+	const [existing] = await db.select().from(s.product).where(eq(s.product.id, productId));
+	if (!existing) throw new Error('Product not found');
+
+	const highlights = content.highlights;
+	const specSections = content.specSections;
+	const boxContents = content.boxContents?.trim() || null;
+	const description = content.description.trim();
+
+	const [variant] = await db
+		.select({ sku: s.productVariant.sku })
+		.from(s.productVariant)
+		.where(eq(s.productVariant.productId, productId))
+		.limit(1);
+
+	await db
+		.update(s.product)
+		.set({
+			description,
+			highlights,
+			specSections,
+			boxContents,
+			searchDocument: buildSearchDocument({
+				title: existing.title,
+				description,
+				sku: variant?.sku ?? '',
+				highlights
+			}),
+			updatedAt: new Date()
+		})
+		.where(eq(s.product.id, productId));
+
+	return {
+		highlights: coerceProductHighlights(highlights),
+		specSections: coerceProductSpecSections(specSections),
+		boxContents,
+		description
+	};
 }
 
 export async function setCategoryImageKey(categoryId: number, imageKey: string) {

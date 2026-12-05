@@ -9,7 +9,8 @@ export const HOME_SECTION_IDS = [
 	'featured',
 	'syndicated-reviews',
 	'category-marquee',
-	'lineage-tags'
+	'lineage-tags',
+	'editorial-video'
 ] as const;
 
 export type HomeSectionId = (typeof HOME_SECTION_IDS)[number];
@@ -27,7 +28,7 @@ export type HomeMerchConfig = {
 	/** Admin override; skips cookie assignment when set. */
 	forcedHeroVariant: HeroVariant | null;
 	heroCopy: Partial<Record<HeroVariant, Partial<HeroVariantCopy>>>;
-	/** Reserved for future editorial / hero video (not rendered). */
+	/** Optional admin note when editorial video section is disabled. */
 	editorialVideoNote: string | null;
 };
 
@@ -52,7 +53,8 @@ export const DEFAULT_HOME_MERCH: HomeMerchConfig = {
 			'Product reviews from verified orders will show here soon.'
 		),
 		'category-marquee': DEFAULT_SECTION('Categories', 'Categories are being curated. Try search or a collection below.'),
-		'lineage-tags': DEFAULT_SECTION('Lineage tags')
+		'lineage-tags': DEFAULT_SECTION('Lineage tags'),
+		'editorial-video': DEFAULT_SECTION()
 	},
 	abHeroEnabled: true,
 	forcedHeroVariant: null,

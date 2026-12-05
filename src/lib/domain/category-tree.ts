@@ -45,3 +45,26 @@ export function buildCategoryTree(rows: CategoryRow[]): CategoryNavNode[] {
 export function categoryHref(node: CategoryNavNode): string {
 	return `/c/${node.path}`;
 }
+
+type CategoryParentRow = { id: number; parentId: number | null };
+
+/** Category id plus all active descendants (BFS). */
+export function collectCategoryScopeIds(rootId: number, rows: CategoryParentRow[]): number[] {
+	const childrenByParent = new Map<number, number[]>();
+	for (const row of rows) {
+		if (row.parentId == null) continue;
+		const list = childrenByParent.get(row.parentId) ?? [];
+		list.push(row.id);
+		childrenByParent.set(row.parentId, list);
+	}
+	const ids = [rootId];
+	const queue = [rootId];
+	while (queue.length > 0) {
+		const id = queue.shift()!;
+		for (const childId of childrenByParent.get(id) ?? []) {
+			ids.push(childId);
+			queue.push(childId);
+		}
+	}
+	return ids;
+}

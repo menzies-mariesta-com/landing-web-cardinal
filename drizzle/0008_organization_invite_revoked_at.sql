@@ -1,0 +1,1 @@
+ALTER TABLE "organization_invite" ADD COLUMN IF NOT EXISTS "revoked_at" timestamp;

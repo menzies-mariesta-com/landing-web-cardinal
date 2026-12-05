@@ -13,6 +13,8 @@ import {
 	type AnyPgColumn
 } from 'drizzle-orm/pg-core';
 import { LINEAGE_TAGS, PRODUCT_STATUSES } from '#lib/domain/enums.ts';
+import type { ProductHighlight, ProductSpecSection } from '#lib/domain/product-pdp.ts';
+import { organization } from './marketplace.ts';
 
 export const lineageTagEnum = pgEnum('lineage_tag', LINEAGE_TAGS);
 export const productStatusEnum = pgEnum('product_status', PRODUCT_STATUSES);
@@ -44,10 +46,18 @@ export const product = pgTable(
 	'product',
 	{
 		id: serial('id').primaryKey(),
+		organizationId: integer('organization_id')
+			.notNull()
+			.references(() => organization.id, { onDelete: 'restrict' }),
 		slug: text('slug').notNull(),
 		title: text('title').notNull(),
 		description: text('description'),
+		highlights: jsonb('highlights').$type<ProductHighlight[]>().default([]).notNull(),
+		specSections: jsonb('spec_sections').$type<ProductSpecSection[]>().default([]).notNull(),
+		boxContents: text('box_contents'),
 		lineageTag: lineageTagEnum('lineage_tag').notNull(),
+		/** Minor units in `price_currency` (USD cents or whole MMK kyats). */
+		priceCurrency: text('price_currency').default('USD').notNull(),
 		brand: text('brand'),
 		status: productStatusEnum('status').default('draft').notNull(),
 		avgRating: real('avg_rating').default(0).notNull(),
@@ -62,7 +72,8 @@ export const product = pgTable(
 		uniqueIndex('product_slug_idx').on(t.slug),
 		index('product_lineage_idx').on(t.lineageTag),
 		index('product_status_idx').on(t.status),
-		index('product_created_idx').on(t.createdAt)
+		index('product_created_idx').on(t.createdAt),
+		index('product_organization_idx').on(t.organizationId)
 	]
 );
 

@@ -16,7 +16,11 @@
 </script>
 
 <div class="c-container flex min-h-[50vh] max-w-lg flex-col justify-center py-12">
-	<AccountUxShell route="/invite/[token]" implemented={accountUxImplementedForPath(`/invite/${data.token}`)}>
+	<AccountUxShell
+		route="/invite/[token]"
+		a11yRoute="/invite/[token]"
+		implemented={accountUxImplementedForPath(`/invite/${data.token}`)}
+	>
 	<div class="c-card p-6" data-uxa-feature="nav-clarity">
 		<h1 class="text-xl font-bold text-ink">Join the Cardinal admin team</h1>
 		<p class="mt-2 text-sm text-ink-muted">

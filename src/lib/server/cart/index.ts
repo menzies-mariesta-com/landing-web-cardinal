@@ -2,6 +2,8 @@ import { db } from '#lib/server/db/index.ts';
 import * as s from '#lib/server/db/schema';
 import { and, eq, sql } from 'drizzle-orm';
 import { publicUrlForKey } from '#lib/server/storage/products.ts';
+import { catalogMinorToSettlementMinor, sumCatalogLinesInSettlementMinor } from '#lib/currency/money.ts';
+import { parseProductPriceCurrency, type ShopDisplayCurrency } from '#lib/domain/currency.ts';
 
 function newGuestToken() {
 	return crypto.randomUUID();
@@ -115,9 +117,34 @@ export async function setCartQty(cartId: number, lineId: number, qty: number) {
 	await db.update(s.cartLine).set({ qty }).where(eq(s.cartLine.id, lineId));
 }
 
-export async function cartSubtotalCents(cartId: number) {
+export async function cartSubtotalCents(
+	cartId: number,
+	settlement: ShopDisplayCurrency,
+	usdToMmk: number
+) {
 	const lines = await getCartDetails(cartId);
-	return lines.reduce((sum, l) => sum + l.lineTotalCents, 0);
+	return sumCatalogLinesInSettlementMinor(
+		lines.map((l) => ({
+			minor: l.variant.priceCents,
+			qty: l.qty,
+			lineCatalogBase: parseProductPriceCurrency(l.product.priceCurrency)
+		})),
+		settlement,
+		usdToMmk
+	);
+}
+
+export function cartLineDisplayTotalCents(
+	line: Awaited<ReturnType<typeof getCartDetails>>[number],
+	settlement: ShopDisplayCurrency,
+	usdToMmk: number
+): number {
+	return catalogMinorToSettlementMinor(
+		line.variant.priceCents * line.qty,
+		parseProductPriceCurrency(line.product.priceCurrency),
+		settlement,
+		usdToMmk
+	);
 }
 
 export async function countCartItems(cartId: number) {

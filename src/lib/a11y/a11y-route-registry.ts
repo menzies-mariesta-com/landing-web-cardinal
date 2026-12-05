@@ -47,8 +47,71 @@ export function a11yImplementedForRoute(route: string): A11yRouteCheck[] {
 		case '/about':
 		case '/contact':
 		case '/returns':
+		case '/pricing':
+		case '/sell':
 			return withLayout(['form-describedby', 'contrast-aa']);
+		case '/account':
+		case '/account/orders':
+		case '/account/orders/[id]':
+		case '/account/addresses':
+		case '/account/wishlist':
+		case '/account/security':
+		case '/account/notifications':
+		case '/account/membership':
+		case '/account/partnership':
+		case '/invite/[token]':
+			return withLayout([
+				'form-describedby',
+				'modal-focus',
+				'pagination-current',
+				'table-semantics',
+				'contrast-aa'
+			]);
+		case '/login':
+		case '/login/two-factor':
+		case '/forgot-password':
+		case '/verify-email':
+		case '/logout':
+		case '/orders/track':
+			return withLayout(['form-describedby', 'contrast-aa', 'modal-focus']);
+		case '/admin':
+		case '/admin/products':
+		case '/admin/categories':
+		case '/admin/orders':
+		case '/admin/orders/[id]':
+		case '/admin/returns':
+		case '/admin/reviews':
+		case '/admin/promos':
+		case '/admin/settings':
+		case '/admin/import':
+		case '/admin/team':
+		case '/admin/featured':
+		case '/admin/audit':
+		case '/admin/membership':
+		case '/admin/partnership':
+			return withLayout([
+				'form-describedby',
+				'sort-announce',
+				'pagination-current',
+				'table-semantics',
+				'contrast-aa',
+				'modal-focus'
+			]);
 		default:
 			return [...STOREFRONT_LAYOUT_A11Y];
 	}
+}
+
+/** Normalize pathname to backlog route keys for a11y beacons. */
+export function a11yRouteLabel(pathname: string): string {
+	if (pathname.startsWith('/invite/')) return '/invite/[token]';
+	if (pathname.startsWith('/account/orders/') && pathname !== '/account/orders') {
+		return '/account/orders/[id]';
+	}
+	if (pathname.startsWith('/admin/orders/') && pathname !== '/admin/orders') {
+		return '/admin/orders/[id]';
+	}
+	if (pathname.startsWith('/p/')) return '/p/[slug]';
+	if (pathname.startsWith('/c/')) return '/c/[...slug]';
+	return pathname;
 }

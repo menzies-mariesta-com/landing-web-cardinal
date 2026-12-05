@@ -27,7 +27,7 @@ export async function createUserNotification(input: {
 			href: input.href ?? null,
 			dedupeKey: input.dedupeKey ?? null
 		})
-		.returning({ id: s.userNotification.id });
+		.returning();
 	return row.id;
 }
 

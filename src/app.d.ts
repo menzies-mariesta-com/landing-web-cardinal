@@ -8,6 +8,8 @@ declare global {
 			session?: Session;
 			role: CardinalRole;
 			adminPermissions?: Set<string>;
+			sellerOrganizationId?: number;
+			sellerPermissions?: Set<string>;
 			guestCartToken?: string;
 			cartId?: number;
 		}

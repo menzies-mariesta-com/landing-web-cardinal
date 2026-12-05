@@ -1,4 +1,5 @@
 <script lang="ts">
+	import InnovationUxMarkers from '#lib/components/shop/InnovationUxMarkers.svelte';
 	import ListPaginator from '#lib/components/account/ListPaginator.svelte';
 	import OrderPaymentBadges from '#lib/components/account/OrderPaymentBadges.svelte';
 	import Price from '#lib/components/ui/Price.svelte';
@@ -53,6 +54,7 @@
 
 {#if dashboard && stats && profile}
 	<div class="space-y-8">
+		<InnovationUxMarkers theme="account-timeline" />
 		<section>
 			<h2 class="text-lg font-bold text-ink">Account overview</h2>
 			<p class="mt-1 text-sm text-ink-muted">

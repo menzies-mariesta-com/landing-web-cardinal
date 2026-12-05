@@ -7,6 +7,7 @@
 	void AUTH_UX_ROUTE_BEACONS;
 	import { friendlyOAuthMessage, TWO_FACTOR_RECOVERY_BLURB } from '#lib/auth/ux-messages.ts';
 	import AuthUxBeacon from '#lib/components/auth/AuthUxBeacon.svelte';
+	import A11yRouteShell from '#lib/components/a11y/A11yRouteShell.svelte';
 
 	let {
 		route,
@@ -60,9 +61,11 @@
 				<a class="text-brand" href="/account/security">Security &amp; backup codes</a>
 			</p>
 
-			<div class="mt-4">
-				{@render children()}
-			</div>
+			<A11yRouteShell {route}>
+				<div class="mt-4">
+					{@render children()}
+				</div>
+			</A11yRouteShell>
 		</div>
 	</div>
 </div>

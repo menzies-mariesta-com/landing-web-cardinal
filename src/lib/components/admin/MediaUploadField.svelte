@@ -31,7 +31,7 @@
 		try {
 			const result = await uploadViaPresign(file, { scope, productId, categoryId });
 			await onuploaded(result);
-			toasts.push({ variant: 'success', title: 'Upload finished', message: 'File is ready to attach.' });
+			toasts.push({ variant: 'success', title: 'Upload finished', message: 'Saved — check the preview below.' });
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Upload failed';
 		} finally {

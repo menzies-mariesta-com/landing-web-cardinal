@@ -1,11 +1,9 @@
-import { config } from 'dotenv';
 import { describe, expect, it } from 'vitest';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createS3Client } from '../storage';
 
-config();
-
+// S3_* comes from scripts/workspace-env.mjs via vite.config.ts (not root .env).
 const hasStorageEnv = Boolean(
 	process.env.S3_ACCESS_KEY_ID &&
 		process.env.S3_SECRET_ACCESS_KEY &&

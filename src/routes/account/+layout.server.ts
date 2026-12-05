@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import type { LayoutServerLoad } from './$types';
 import { unreadNotificationCount } from '#lib/server/notifications/index.ts';
 import { EMAIL_PREFS_COOKIE, parseEmailPrefs } from '#lib/server/account/email-prefs-cookie.ts';
+import { getPrimarySellerContext } from '#lib/server/organization/index.ts';
 
 export const load: LayoutServerLoad = async (event) => {
 	const sessionUser = requireUser(event);
@@ -18,6 +19,7 @@ export const load: LayoutServerLoad = async (event) => {
 
 	const unreadNotifications = await unreadNotificationCount(sessionUser.id);
 	const emailPrefs = parseEmailPrefs(event.cookies.get(EMAIL_PREFS_COOKIE));
+	const sellerContext = await getPrimarySellerContext(sessionUser.id);
 
 	return {
 		user: {
@@ -38,6 +40,7 @@ export const load: LayoutServerLoad = async (event) => {
 		},
 		role,
 		isAdmin: isAdminRole(role),
+		sellerOrganization: sellerContext?.organization ?? null,
 		sessionExpiresAt: event.locals.session?.expiresAt ?? null,
 		emailPrefs
 	};

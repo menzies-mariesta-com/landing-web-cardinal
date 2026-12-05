@@ -1,17 +1,9 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import type { CatalogBaseCurrency, ShopDisplayCurrency } from '#lib/domain/currency.ts';
+	import type { ShopDisplayCurrency } from '#lib/domain/currency.ts';
 	import { toasts } from '#lib/ui/toast.svelte.ts';
 
-	let {
-		currency,
-		catalogBaseCurrency = 'USD' as CatalogBaseCurrency,
-		multiCurrencyEnabled = false
-	}: {
-		currency: ShopDisplayCurrency;
-		catalogBaseCurrency?: CatalogBaseCurrency;
-		multiCurrencyEnabled?: boolean;
-	} = $props();
+	let { currency }: { currency: ShopDisplayCurrency } = $props();
 
 	let pending = $state<ShopDisplayCurrency | null>(null);
 	/** Keeps the nav highlight in sync until layout data reloads after POST. */
@@ -40,19 +32,15 @@
 			return;
 		}
 		confirmed = next;
-		const onBase = next === catalogBaseCurrency;
 		toasts.push({
 			variant: 'info',
 			title: `Showing prices in ${next}`,
-			message: onBase
-				? `Amounts match catalog prices entered in ${catalogBaseCurrency}.`
-				: 'Amounts use your store exchange rate from admin settings.'
+			message: 'Amounts use your store exchange rate from admin settings.'
 		});
 		await invalidateAll();
 	}
 </script>
 
-{#if multiCurrencyEnabled}
 <div class="flex items-center gap-1.5" role="group" aria-label="Display currency">
 	<span class="sr-only">Display currency</span>
 	<div class="flex rounded-sm border border-white/35 bg-black/15 p-0.5">
@@ -72,10 +60,3 @@
 		{/each}
 	</div>
 </div>
-{:else}
-	<span
-		class="rounded-sm border border-white/35 bg-black/15 px-2 py-1.5 text-xs font-semibold text-white/90"
-		title="Prices in catalog base currency"
-		>{catalogBaseCurrency}</span
-	>
-{/if}

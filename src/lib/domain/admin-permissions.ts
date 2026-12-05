@@ -21,7 +21,10 @@ export const ADMIN_PERMISSION_MATRIX = {
 	import: ['view', 'run', 'manage_keys'],
 	team: ['view', 'invite', 'manage_groups', 'manage_members'],
 	featured: ['view', 'save'],
-	audit: ['view']
+	audit: ['view'],
+	partnership: ['view', 'save_plans', 'save_page', 'review_applications'],
+	membership: ['view', 'save_plans', 'manage_subs'],
+	organizations: ['view', 'create', 'suspend']
 } as const;
 
 export type AdminResource = keyof typeof ADMIN_PERMISSION_MATRIX;
@@ -64,5 +67,9 @@ export const ADMIN_NAV_PERMISSIONS: Record<string, AdminPermission> = {
 	'/admin/import': 'import:view',
 	'/admin/team': 'team:view',
 	'/admin/featured': 'featured:view',
-	'/admin/audit': 'audit:view'
+	'/admin/audit': 'audit:view',
+	'/admin/partnership': 'partnership:view',
+	'/admin/membership': 'membership:view',
+	'/admin/organizations': 'organizations:view',
+	'/admin/moderation': 'products:view'
 } as const satisfies Record<string, AdminPermission>;

@@ -1,6 +1,6 @@
 import { fail, redirect, error } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { getCartDetails } from '#lib/server/cart/index.ts';
+import { cartLineDisplayTotalCents, getCartDetails } from '#lib/server/cart/index.ts';
 import { listShippingMethods } from '#lib/server/checkout/shipping.ts';
 import { placeOrder, previewCheckout } from '#lib/server/checkout/index.ts';
 import { touchCheckoutAbandonment } from '#lib/server/checkout/abandoned-cart.ts';
@@ -26,10 +26,15 @@ import { resolveCheckoutGuestEmail } from '#lib/domain/checkout-guest-email.ts';
 import { validateMmAddress } from '#lib/account/mm-address.ts';
 import { resolvePaymentGateway } from '#lib/server/payments/stripe-seam.ts';
 import { stripeGatewayAvailable } from '#lib/server/payments/stripe-gateway.ts';
+import { shopDisplayCurrencyFromCookies } from '#lib/server/shop/display-currency.ts';
 
 export const load: PageServerLoad = async ({ parent, locals }) => {
-	const { cartId } = await parent();
-	const lines = await getCartDetails(cartId);
+	const { cartId, displayCurrency, usdToMmk } = await parent();
+	const rawLines = await getCartDetails(cartId);
+	const lines = rawLines.map((line) => ({
+		...line,
+		lineTotalCents: cartLineDisplayTotalCents(line, displayCurrency, usdToMmk)
+	}));
 	if (lines.length === 0) throw redirect(302, '/cart');
 
 	const methods = await listShippingMethods();
@@ -38,7 +43,15 @@ export const load: PageServerLoad = async ({ parent, locals }) => {
 		: [];
 
 	const preview = methods[0]
-		? await previewCheckout(cartId, methods[0].id, undefined, { country: 'MM' }, 'cod')
+		? await previewCheckout(
+				cartId,
+				methods[0].id,
+				undefined,
+				{ country: 'MM' },
+				'cod',
+				displayCurrency,
+				locals.user?.id
+			)
 		: {
 				subtotal: 0,
 				discount: 0,
@@ -48,6 +61,7 @@ export const load: PageServerLoad = async ({ parent, locals }) => {
 				codFee: 0,
 				total: 0,
 				couponMessage: null,
+				discountSource: null,
 				freeShipping: false,
 				displayTotalLabel: null
 			};
@@ -69,6 +83,8 @@ export const load: PageServerLoad = async ({ parent, locals }) => {
 
 	return {
 		lines,
+		displayCurrency,
+		usdToMmk,
 		methods,
 		addresses,
 		preview,
@@ -158,6 +174,7 @@ export const actions: Actions = {
 				giftMessage: String(form.get('giftMessage') ?? '') || undefined,
 				placementIdempotencyKey: idempotencyKey,
 				allowStripe: cardPaymentsEnabled,
+				settlementCurrency: shopDisplayCurrencyFromCookies(event.cookies),
 				sendCustomerOrderEmail: orderTransactionalEmailAllowed(
 					event.cookies.get(EMAIL_PREFS_COOKIE)
 				)

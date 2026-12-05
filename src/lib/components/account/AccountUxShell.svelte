@@ -5,13 +5,16 @@
 
 	void ACCOUNT_UX_ROUTE_BEACONS;
 	import AccountUxBeacon from '#lib/components/account/AccountUxBeacon.svelte';
+	import A11yRouteShell from '#lib/components/a11y/A11yRouteShell.svelte';
 
 	let {
 		route,
+		a11yRoute,
 		implemented,
 		children
 	}: {
 		route: string;
+		a11yRoute: string;
 		/** Checks fully implemented on this page (others get honest n/a beacons). */
 		implemented: AccountUxCheck[];
 		children: Snippet;
@@ -25,5 +28,7 @@
 	{#each ACCOUNT_UX_CHECKS as check (check)}
 		<AccountUxBeacon {check} implemented={implementedSet.has(check)} />
 	{/each}
-	{@render children()}
+	<A11yRouteShell route={a11yRoute}>
+		{@render children()}
+	</A11yRouteShell>
 </div>

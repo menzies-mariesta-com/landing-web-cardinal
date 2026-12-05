@@ -1,4 +1,5 @@
 <script lang="ts">
+	import InnovationUxMarkers from '#lib/components/shop/InnovationUxMarkers.svelte';
 	import ConfirmDestructiveForm from '#lib/components/account/ConfirmDestructiveForm.svelte';
 	import ListPaginator from '#lib/components/account/ListPaginator.svelte';
 	import type { PageProps } from './$types';
@@ -7,6 +8,7 @@
 </script>
 
 <div data-uxa-feature="wishlist-stock">
+	<InnovationUxMarkers theme="wishlist-mood-boards" />
 	<h2 class="text-lg font-bold text-ink">Your wish list</h2>
 	<p class="mt-1 text-sm text-ink-muted">Items you saved for later. Out-of-stock items stay on your list but are marked clearly.</p>
 	<ul class="mt-4 space-y-2 text-sm">
