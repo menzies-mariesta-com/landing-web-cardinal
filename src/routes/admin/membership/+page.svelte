@@ -1,9 +1,50 @@
 <script lang="ts">
+	import { SELLER_PERMISSION_MATRIX, SELLER_PLAN_STARTER } from '#lib/domain/seller-permissions.ts';
+	import { formatGroupedAmount, parseGroupedAmount } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const tab = $derived(form?.tab === 'seller' || form?.tab === 'consumer' ? form.tab : data.tab);
+	const sellerResources = Object.keys(SELLER_PERMISSION_MATRIX) as (keyof typeof SELLER_PERMISSION_MATRIX)[];
+	const newPlanPermissions = SELLER_PLAN_STARTER;
+
+	function blurGroupedCents(e: FocusEvent) {
+		const el = e.currentTarget as HTMLInputElement;
+		if (el.value.trim() === '') return;
+		const n = parseGroupedAmount(el.value);
+		el.value = formatGroupedAmount(n, 0);
+	}
 </script>
+
+{#snippet dashboardPermissionFields(selected: readonly string[])}
+	<fieldset class="md:col-span-2">
+		<legend class="text-sm text-ink">Dashboard permissions</legend>
+		<p class="mt-1 text-xs text-ink-muted">A shop on this plan can open the boxes you check.</p>
+		<div class="mt-2 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+			{#each sellerResources as resource (resource)}
+				<fieldset class="rounded-sm border border-border p-3">
+					<legend class="px-1 text-xs font-semibold capitalize text-ink">{resource}</legend>
+					<ul class="mt-2 space-y-1">
+						{#each SELLER_PERMISSION_MATRIX[resource] as action (action)}
+							{@const perm = `${resource}:${action}`}
+							<li>
+								<label class="flex min-h-8 items-center gap-2 text-xs text-ink-muted">
+									<input
+										type="checkbox"
+										name="dashboardPermissions"
+										value={perm}
+										checked={selected.includes(perm)}
+									/>
+									{action.replaceAll('_', ' ')}
+								</label>
+							</li>
+						{/each}
+					</ul>
+				</fieldset>
+			{/each}
+		</div>
+	</fieldset>
+{/snippet}
 
 <div class="space-y-6">
 	<div class="flex flex-wrap items-center justify-between gap-3">
@@ -13,7 +54,7 @@
 			{#if tab === 'consumer'}
 				<a class="c-btn-secondary c-btn-sm" href="/pricing" target="_blank" rel="noopener noreferrer">Preview /pricing</a>
 			{:else}
-				<a class="c-btn-secondary c-btn-sm" href="/sell" target="_blank" rel="noopener noreferrer">Preview /sell</a>
+				<a class="c-btn-secondary c-btn-sm" href="/pricing#seller" target="_blank" rel="noopener noreferrer">Preview pricing</a>
 			{/if}
 		</div>
 	</div>
@@ -113,7 +154,15 @@
 							<p class="text-sm font-medium capitalize text-ink md:col-span-4">{price.interval} price</p>
 							<label class="text-sm">
 								Amount (cents)
-								<input class="c-input mt-1" name="amountCents" type="number" value={price.amountCents} />
+								<input
+									class="c-input mt-1"
+									name="amountCents"
+									type="text"
+									inputmode="decimal"
+									autocomplete="off"
+									value={formatGroupedAmount(price.amountCents, 0)}
+									onblur={blurGroupedCents}
+								/>
 							</label>
 							<label class="text-sm">
 								Currency
@@ -163,8 +212,8 @@
 		</div>
 	{:else}
 		<p class="text-sm text-ink-muted">
-			Published seller plans appear on <a class="text-brand" href="/plan">/plan</a> and
-			<a class="text-brand" href="/sell">/sell</a>. Sellers apply with the plan slug, then pay after approval.
+			Published seller plans appear on <a class="text-brand" href="/pricing#seller">pricing</a>. The
+			application form on that page is reviewed here.
 		</p>
 
 		<div class="space-y-8">
@@ -185,7 +234,15 @@
 					</label>
 					<label class="text-sm">
 						Monthly fee (cents)
-						<input class="c-input mt-1" name="monthlyFeeCents" type="number" value={plan.monthlyFeeCents} />
+						<input
+							class="c-input mt-1"
+							name="monthlyFeeCents"
+							type="text"
+							inputmode="decimal"
+							autocomplete="off"
+							value={formatGroupedAmount(plan.monthlyFeeCents, 0)}
+							onblur={blurGroupedCents}
+						/>
 					</label>
 					<label class="text-sm">
 						Commission (bps)
@@ -199,17 +256,12 @@
 						<input type="checkbox" name="isActive" checked={plan.isActive} /> Active (published)
 					</label>
 					<label class="text-sm md:col-span-2">
-						Marketing features (one per line, on /sell and /plan)
+						Marketing features (one per line, on the pricing page)
 						<textarea class="c-input mt-1" name="features" rows="3"
 							>{(plan.features ?? []).join('\n')}</textarea
 						>
 					</label>
-					<label class="text-sm md:col-span-2">
-						Dashboard permissions (one per line, e.g. payouts:view)
-						<textarea class="c-input mt-1 font-mono text-xs" name="dashboardPermissions" rows="4"
-							>{(plan.dashboardPermissions ?? []).join('\n')}</textarea
-						>
-					</label>
+					{@render dashboardPermissionFields(plan.dashboardPermissions ?? [])}
 					<button class="c-btn-primary c-btn-sm md:col-span-2 md:w-fit" type="submit">Save {plan.name}</button>
 				</form>
 			{/each}
@@ -230,7 +282,15 @@
 				</label>
 				<label class="text-sm">
 					Monthly fee (cents)
-					<input class="c-input mt-1" name="monthlyFeeCents" type="number" value="0" />
+					<input
+						class="c-input mt-1"
+						name="monthlyFeeCents"
+						type="text"
+						inputmode="decimal"
+						autocomplete="off"
+						value={formatGroupedAmount(0, 0)}
+						onblur={blurGroupedCents}
+					/>
 				</label>
 				<label class="text-sm">
 					Commission (bps)
@@ -247,15 +307,7 @@
 					Marketing features (one per line)
 					<textarea class="c-input mt-1" name="features" rows="2" placeholder="Unlimited products"></textarea>
 				</label>
-				<label class="text-sm md:col-span-2">
-					Dashboard permissions (one per line)
-					<textarea
-						class="c-input mt-1 font-mono text-xs"
-						name="dashboardPermissions"
-						rows="3"
-						placeholder="dashboard:view&#10;products:view"
-					></textarea>
-				</label>
+				{@render dashboardPermissionFields(newPlanPermissions)}
 				<button class="c-btn-primary c-btn-sm md:col-span-2 md:w-fit" type="submit">Create seller plan</button>
 			</form>
 		</div>

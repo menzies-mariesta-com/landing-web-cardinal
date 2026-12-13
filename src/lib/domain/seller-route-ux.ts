@@ -224,7 +224,7 @@ export function buildSellPlansMetrics(stats: SellPlansUxStats): SellerActionMetr
 			stats.planCount === 0 ? 'urgent' : 'good',
 			stats.planCount === 0 ? 'Add plans in admin' : 'Pick one to apply'
 		),
-		m('apply', 'Ready to apply', 1, '/account/partnership', 'good', 'One approved shop per account')
+		m('apply', 'Ready to apply', 1, '/pricing#seller', 'good', 'One approved shop per account')
 	];
 }
 

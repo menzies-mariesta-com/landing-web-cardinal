@@ -149,9 +149,7 @@
 				playsinline
 				preload="auto"
 				aria-describedby="home-editorial-video-desc"
-			>
-				<track kind="captions" srclang="en" label="English" src="/media/captions/home-hero-en.vtt" default />
-			</video>
+			></video>
 
 			<div class="home-cinema-vignette pointer-events-none absolute inset-0" aria-hidden="true"></div>
 			<div class="home-cinema-scrim pointer-events-none absolute inset-0" aria-hidden="true"></div>

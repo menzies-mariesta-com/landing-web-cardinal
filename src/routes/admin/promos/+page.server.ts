@@ -1,6 +1,7 @@
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '#lib/server/db/index.ts';
 import * as s from '#lib/server/db/schema';
+import { parseGroupedAmount } from '#lib/format.ts';
 import { requireAdminPermission } from '#lib/server/admin/guards.ts';
 
 export const load: PageServerLoad = async (event) => {
@@ -17,7 +18,7 @@ export const actions: Actions = {
 		await db.insert(s.coupon).values({
 			code: String(fd.get('code')).toUpperCase(),
 			type: String(fd.get('type')) as 'percent' | 'fixed' | 'free_shipping',
-			value: Number(fd.get('value'))
+			value: Math.floor(parseGroupedAmount(String(fd.get('value') ?? 0)))
 		});
 		return { created: true };
 	}

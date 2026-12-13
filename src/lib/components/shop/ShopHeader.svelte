@@ -69,7 +69,6 @@
 							<a class="block px-4 py-2 text-ink no-underline hover:bg-surface-muted" href="/account">Your account</a>
 							<a class="block px-4 py-2 text-ink no-underline hover:bg-surface-muted" href="/account/orders">Orders</a>
 							<a class="block px-4 py-2 text-ink no-underline hover:bg-surface-muted" href="/account/wishlist">Wishlist</a>
-							<a class="block px-4 py-2 text-ink no-underline hover:bg-surface-muted" href="/sell">{m.shop_pricing_seller()}</a>
 							{#if isAdmin}
 								<a
 									class="block px-4 py-2 text-ink no-underline hover:bg-surface-muted"
@@ -185,7 +184,7 @@
 						</a>
 						<a
 							class="block px-3 py-2 text-sm text-ink no-underline hover:bg-surface-muted"
-							href="/sell"
+							href="/pricing#seller"
 						>
 							{m.shop_pricing_seller()}
 						</a>

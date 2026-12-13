@@ -1,3 +1,4 @@
+import { formatMoney } from '#lib/format.ts';
 import { db } from '#lib/server/db/index.ts';
 import * as s from '#lib/server/db/schema';
 import { and, eq, sql } from 'drizzle-orm';
@@ -29,7 +30,7 @@ export async function evaluateCoupon(
 		return {
 			discountCents: 0,
 			freeShipping: false,
-			message: `Minimum order ${(coupon.minSubtotalCents / 100).toFixed(2)} USD not met`
+			message: `Minimum order ${formatMoney(coupon.minSubtotalCents, 'USD')} not met`
 		};
 	}
 	if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
@@ -59,7 +60,7 @@ export async function evaluateCoupon(
 		return {
 			discountCents,
 			freeShipping: false,
-			message: `Save $${(discountCents / 100).toFixed(2)}`
+			message: `Save ${formatMoney(discountCents, 'USD')}`
 		};
 	}
 	return { discountCents: 0, freeShipping: false, message: null };

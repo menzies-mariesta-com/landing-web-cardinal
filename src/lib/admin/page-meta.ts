@@ -61,7 +61,7 @@ const pages: Record<string, AdminPageMeta> = {
 	},
 	'/admin/membership': {
 		title: 'Plans',
-		description: 'Publish consumer membership and seller plans. Preview on /plan.'
+		description: 'Publish consumer membership and seller plans. Seller plans show on pricing.'
 	},
 	'/admin/organizations': {
 		title: 'Seller organizations',

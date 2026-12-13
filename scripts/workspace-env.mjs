@@ -3,37 +3,20 @@ import { join } from 'node:path';
 
 export const ROOT = join(import.meta.dirname, '..');
 const PIN_PATH = join(ROOT, '.cardinal-workspace');
-export const ENV_DIR = join(ROOT, 'env');
-const LEGACY_DOTENV = join(ROOT, '.env');
-const S3_KEYS = [
-	'S3_ACCESS_KEY_ID',
-	'S3_SECRET_ACCESS_KEY',
-	'S3_ENDPOINT_URL',
-	'S3_REGION'
-];
+const DOTENV = join(ROOT, '.env');
 
 const WORKSPACES = new Set(['local', 'neon']);
 
-let pinMissingWarned = false;
-
 /**
- * @returns {'local' | 'neon'}
+ * @returns {'local' | 'neon' | null}
  */
 export function getWorkspace() {
-	if (existsSync(PIN_PATH)) {
-		const pin = readFileSync(PIN_PATH, 'utf8').trim().toLowerCase();
-		if (WORKSPACES.has(pin)) return /** @type {'local' | 'neon'} */ (pin);
-		throw new Error(
-			`Invalid .cardinal-workspace "${pin}". Use "local" or "neon", or run npm run workspace:local | workspace:neon`
-		);
-	}
-	if (!pinMissingWarned) {
-		pinMissingWarned = true;
-		console.warn(
-			'[cardinal] No .cardinal-workspace pin; defaulting to "neon". Run npm run workspace:local | workspace:neon'
-		);
-	}
-	return 'neon';
+	if (!existsSync(PIN_PATH)) return null;
+	const pin = readFileSync(PIN_PATH, 'utf8').trim().toLowerCase();
+	if (WORKSPACES.has(pin)) return /** @type {'local' | 'neon'} */ (pin);
+	throw new Error(
+		`Invalid .cardinal-workspace "${pin}". Use "local" or "neon", or run npm run workspace:local | workspace:neon`
+	);
 }
 
 /**
@@ -72,45 +55,19 @@ function parseEnvFile(filePath) {
 	}
 }
 
-/** @returns {string[]} paths loaded, in order */
-export function workspaceEnvPaths(workspace = getWorkspace()) {
-	const paths = [join(ENV_DIR, 'shared.env'), join(ENV_DIR, `${workspace}.env`)];
-	return paths.filter((p) => existsSync(p));
-}
-
 /**
- * Loads env/shared.env then env/<workspace>.env into process.env (later wins).
+ * Loads the project `.env` into process.env.
+ * A `.cardinal-workspace` pin, when present, sets `CARDINAL_WORKSPACE` after the file.
  * @returns {{ workspace: 'local' | 'neon', loaded: string[] }}
  */
 export function loadWorkspaceEnv() {
-	const workspace = getWorkspace();
 	const loaded = [];
-	for (const filePath of workspaceEnvPaths(workspace)) {
-		parseEnvFile(filePath);
-		loaded.push(filePath);
+	if (existsSync(DOTENV)) {
+		parseEnvFile(DOTENV);
+		loaded.push(DOTENV);
 	}
-	process.env.CARDINAL_WORKSPACE = workspace;
+	const pin = getWorkspace();
+	if (pin) process.env.CARDINAL_WORKSPACE = pin;
+	const workspace = process.env.CARDINAL_WORKSPACE === 'local' ? 'local' : 'neon';
 	return { workspace, loaded };
-}
-
-/**
- * Root `.env` is legacy; workspace profiles own `S3_*`. Warn when both disagree.
- * @returns {{ legacy: Record<string, string>, mismatches: string[] }}
- */
-export function legacyRootS3Conflicts() {
-	/** @type {Record<string, string>} */
-	const legacy = {};
-	for (const key of S3_KEYS) {
-		const value = parseEnvFileToObject(LEGACY_DOTENV)[key];
-		if (value) legacy[key] = value;
-	}
-	const mismatches = S3_KEYS.filter(
-		(key) => legacy[key] && process.env[key] && legacy[key] !== process.env[key]
-	);
-	return { legacy, mismatches };
-}
-
-/** @returns {string[]} `node --env-file` args */
-export function envFileArgs(workspace = getWorkspace()) {
-	return workspaceEnvPaths(workspace).flatMap((p) => ['--env-file', p]);
 }

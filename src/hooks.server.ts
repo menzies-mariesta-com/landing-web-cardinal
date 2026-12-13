@@ -1,5 +1,5 @@
 import { building, dev } from '$app/env';
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { auth } from '#lib/server/auth.ts';
 import { resolveUserRole } from '#lib/server/auth/user-role.ts';
 import { roleFromUser } from '#lib/server/guards.ts';
@@ -29,6 +29,9 @@ const handleParaglide: Handle = ({ event, resolve }) =>
 const handleBetterAuth: Handle = async ({ event, resolve }) => {
 	if (!dev && !building && event.url.pathname.startsWith('/demo')) {
 		throw error(404, 'Not found');
+	}
+	if (event.url.pathname === '/account/partnership') {
+		throw redirect(302, '/pricing#seller');
 	}
 
 	const session = await auth.api.getSession({ headers: event.request.headers });

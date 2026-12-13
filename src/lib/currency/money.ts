@@ -1,4 +1,4 @@
-import { formatMoney } from '#lib/format.ts';
+import { formatMoney, parseGroupedAmount } from '#lib/format.ts';
 import type { CatalogBaseCurrency, ShopDisplayCurrency } from '#lib/domain/currency.ts';
 import { activeBcp47Locale } from '#lib/i18n/locale-bcp47.ts';
 
@@ -16,10 +16,12 @@ function formatMmkKyats(kyats: number, localeTag: string): string {
 		return new Intl.NumberFormat(localeTag, {
 			style: 'currency',
 			currency: 'MMK',
-			maximumFractionDigits: 0
+			maximumFractionDigits: 0,
+			useGrouping: true,
+			numberingSystem: 'latn'
 		}).format(kyats);
 	} catch {
-		return `MMK ${kyats.toLocaleString(localeTag)}`;
+		return `MMK ${kyats.toLocaleString(localeTag, { useGrouping: true, numberingSystem: 'latn' })}`;
 	}
 }
 
@@ -145,7 +147,7 @@ export function parseAdminPriceToCatalogMinor(
 	raw: string | number,
 	catalogBase: CatalogBaseCurrency
 ): number {
-	const n = Number(raw);
+	const n = parseGroupedAmount(raw);
 	if (!Number.isFinite(n) || n < 0) return 0;
 	if (catalogBase === 'MMK') return Math.round(n);
 	return Math.round(n * 100);

@@ -39,12 +39,11 @@ test('marketplace apply, approve, list, and buy', async ({ page, context }) => {
 
 	await signInWithEmailOtp(page, page.request, '', sellerEmail, OTP_FILE);
 
-	await page.goto('/account/partnership');
+	await page.goto('/pricing#seller');
+	await page.locator('select[name="planSlug"]').selectOption({ index: 0 });
 	await page.locator('input[name="businessName"]').fill(businessName);
-	await page.getByRole('button', { name: 'Save draft' }).click();
-	await expect(page.getByText('Draft saved')).toBeVisible({ timeout: 10_000 });
 	await page.getByRole('button', { name: 'Submit application' }).click();
-	await expect(page.getByText(/submitted for review/i)).toBeVisible({ timeout: 10_000 });
+	await expect(page.getByText(/with the Cardinal team/i)).toBeVisible({ timeout: 10_000 });
 
 	const admin = await context.browser()!.newPage();
 	await signInWithEmailOtp(admin, admin.request, '', ADMIN_EMAIL, OTP_FILE);
@@ -54,7 +53,7 @@ test('marketplace apply, approve, list, and buy', async ({ page, context }) => {
 	await appRow.getByRole('button', { name: 'Approve' }).click();
 	await expect(appRow.getByText(/approved/i)).toBeVisible({ timeout: 15_000 });
 
-	await page.goto('/account/partnership');
+	await page.goto('/pricing#seller');
 	await page.getByRole('button', { name: 'Create your shop' }).click();
 	await page.waitForURL(/\/seller\/onboarding/, { timeout: 15_000 });
 	await page.locator('input[name="displayName"]').fill(businessName);

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import SellerUxShell from '#lib/components/seller/SellerUxShell.svelte';
+	import { formatMoney } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form: rawForm }: PageProps = $props();
@@ -45,7 +46,7 @@
 					{#if data.plan.monthlyFeeCents === 0}
 						Free
 					{:else}
-						${(data.plan.monthlyFeeCents / 100).toFixed(2)}<span class="text-sm font-normal text-ink-muted"
+						{formatMoney(data.plan.monthlyFeeCents, 'USD')}<span class="text-sm font-normal text-ink-muted"
 							>/mo</span
 						>
 					{/if}
@@ -82,7 +83,7 @@
 			</article>
 		{:else}
 			<p class="text-sm text-ink-muted">
-				Complete your <a class="text-brand" href="/account/partnership">partnership application</a> and pick a
+				Complete your <a class="text-brand" href="/pricing#seller">seller application</a> and pick a
 				plan first.
 			</p>
 		{/if}

@@ -3,7 +3,7 @@ import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createS3Client } from '../storage';
 
-// S3_* comes from scripts/workspace-env.mjs via vite.config.ts (not root .env).
+// S3_* comes from the project .env via scripts/workspace-env.mjs (vite.config.ts).
 const hasStorageEnv = Boolean(
 	process.env.S3_ACCESS_KEY_ID &&
 		process.env.S3_SECRET_ACCESS_KEY &&

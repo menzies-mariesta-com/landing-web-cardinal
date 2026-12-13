@@ -1,4 +1,4 @@
-import { ENV_DIR, loadWorkspaceEnv } from './scripts/workspace-env.mjs';
+import { loadWorkspaceEnv } from './scripts/workspace-env.mjs';
 
 loadWorkspaceEnv();
 
@@ -30,8 +30,6 @@ import adapter from '@sveltejs/adapter-netlify';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
-	// Workspace env lives in env/{shared,local,neon}.env — not Vite's default root `.env`.
-	envDir: ENV_DIR,
 	plugins: [
 		svelteDevtools(),
 		mdsvex({

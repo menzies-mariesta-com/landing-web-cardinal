@@ -35,7 +35,7 @@
 	<p class="mt-2 text-sm text-ink-muted">
 		Create and publish seller tiers alongside consumer membership in
 		<a class="text-brand" href="/admin/membership?tab=seller">Admin → Plans → Seller plans</a>.
-		Active plans surface on <a class="text-brand" href="/plan">/plan</a> and <a class="text-brand" href="/sell">/sell</a>.
+		Active plans surface on <a class="text-brand" href="/pricing#seller">pricing</a>. Applications from that form land here.
 	</p>
 </section>
 

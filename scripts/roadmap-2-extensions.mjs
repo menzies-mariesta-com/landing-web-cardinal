@@ -63,8 +63,7 @@ export function buildRoadmap2Extensions(seenIds, targetCount = 656) {
 		{ path: '/seller/disputes', name: 'Seller disputes' },
 		{ path: '/seller/team', name: 'Seller team' },
 		{ path: '/seller/settings', name: 'Seller settings' },
-		{ path: '/sell', name: 'Seller plans landing' },
-		{ path: '/account/partnership', name: 'Partnership application' }
+		{ path: '/pricing', name: 'Pricing, including seller plans' }
 	];
 
 	const sellerUxChecks = [

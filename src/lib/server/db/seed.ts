@@ -5,21 +5,11 @@ import {
 	STORE_ROOT_CATEGORIES,
 	STORE_SUBCATEGORIES
 } from '#lib/domain/store-categories.ts';
-import type { SellerPermission } from '#lib/domain/seller-permissions.ts';
+import { SELLER_PLAN_STARTER, type SellerPermission } from '#lib/domain/seller-permissions.ts';
 import * as schema from './schema.ts';
 
-const STARTER_DASHBOARD_PERMISSIONS = [
-	'dashboard:view',
-	'products:view',
-	'products:create',
-	'products:adjust_stock',
-	'orders:view',
-	'orders:ship',
-	'settings:view'
-] as const satisfies readonly SellerPermission[];
-
 const GROWTH_DASHBOARD_PERMISSIONS = [
-	...STARTER_DASHBOARD_PERMISSIONS,
+	...SELLER_PLAN_STARTER,
 	'payouts:view',
 	'settings:save',
 	'team:view',
@@ -118,7 +108,7 @@ async function ensurePartnershipCatalog() {
 			monthlyFeeCents: 0,
 			commissionBps: 1000,
 			features: ['50 products', 'Standard support', 'Cardinal checkout'],
-			dashboardPermissions: [...STARTER_DASHBOARD_PERMISSIONS],
+			dashboardPermissions: [...SELLER_PLAN_STARTER],
 			sortOrder: 0
 		},
 		{

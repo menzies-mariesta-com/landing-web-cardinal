@@ -21,6 +21,18 @@ describe('formatCatalogMinor', () => {
 	it('MMK base + MMK display shows exact kyats', () => {
 		const label = formatCatalogMinor(21000, 'MMK', 'MMK', RATE);
 		expect(label).toMatch(/21,?000/);
+		expect(label).not.toMatch(/၂/);
+	});
+
+	it('MMK base + MMK display uses Latin digits in my-MM locale', () => {
+		const label = formatCatalogMinor(21000, 'MMK', 'MMK', RATE, 'my-MM');
+		expect(label).toContain('21,000');
+		expect(label).not.toMatch(/၂/);
+	});
+
+	it('USD base + USD display groups dollars in en-US', () => {
+		const label = formatCatalogMinor(123456, 'USD', 'USD', RATE, 'en-US');
+		expect(label).toContain('1,234.56');
 	});
 
 	it('MMK base + USD display converts via rate', () => {
@@ -81,5 +93,13 @@ describe('parseAdminPriceToCatalogMinor', () => {
 
 	it('parses MMK whole kyats', () => {
 		expect(parseAdminPriceToCatalogMinor('21000', 'MMK')).toBe(21000);
+	});
+
+	it('parses grouped MMK kyats', () => {
+		expect(parseAdminPriceToCatalogMinor('21,000', 'MMK')).toBe(21000);
+	});
+
+	it('parses grouped USD dollars to cents', () => {
+		expect(parseAdminPriceToCatalogMinor('1,234.50', 'USD')).toBe(123450);
 	});
 });

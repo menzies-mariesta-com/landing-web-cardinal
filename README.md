@@ -20,7 +20,7 @@ Cardinal is a full-featured ecommerce storefront and admin console built with **
 - **pnpm** 12.29.0 (`packageManager` in `package.json`)
 - **Office (Neon):** a Neon project with pooled and direct connection strings
 - **Home (local):** Postgres + S3-compatible storage (optional [Docker Compose](docker-compose.workspace.yml) stack)
-- Optional: transactional email API key, OAuth client IDs (see `env/*.env.example`)
+- Optional: transactional email API key, OAuth client IDs (see `.env.example`)
 
 ## Workspaces (local vs Neon)
 
@@ -35,10 +35,8 @@ Development uses two **profiles** so you can work at home without reaching Neon 
 
 ```sh
 pnpm install
-cp env/shared.env.example env/shared.env
-cp env/local.env.example env/local.env
-cp env/neon.env.example env/neon.env
-# Edit env/neon.env with values from `neon env pull` when at the office
+cp .env.example .env
+# Fill .env (Neon connection strings, S3 keys, auth secret)
 ```
 
 **Local infra (optional):**
@@ -57,7 +55,7 @@ pnpm run dev
 
 ```sh
 pnpm run workspace:neon
-pnpm run workspace:status   # confirms which env files load
+pnpm run workspace:status   # confirms the driver pin and .env
 pnpm run db:push
 pnpm run db:seed
 pnpm run dev
@@ -67,7 +65,7 @@ Shortcuts: `pnpm run dev:local` and `pnpm run dev:neon` set the pin and start Vi
 
 ## Getting started
 
-After workspace env files exist (see above), sync schema and seed:
+After `.env` exists (see above), sync schema and seed:
 
 ```sh
 pnpm run db:push
@@ -82,8 +80,8 @@ Open the dev server URL (default `http://localhost:5173`). Paraglide messages ar
 | Command | Purpose |
 |---------|---------|
 | `pnpm run workspace:local` / `workspace:neon` | Pin home or office profile |
-| `pnpm run workspace:status` | Show active workspace and env files |
-| `pnpm run dev` | Dev server (uses pinned workspace env) |
+| `pnpm run workspace:status` | Show active workspace and `.env` |
+| `pnpm run dev` | Dev server (loads project `.env`) |
 | `pnpm run dev:local` / `dev:neon` | Pin + dev server |
 | `pnpm run build` | Production build |
 | `pnpm run preview` | Preview the production build |
@@ -100,13 +98,7 @@ Open the dev server URL (default `http://localhost:5173`). Paraglide messages ar
 
 ## Environment variables
 
-Variables live under `env/`:
-
-- `env/shared.env` — `ORIGIN`, `BETTER_AUTH_SECRET`, OAuth, email, Stripe (both profiles)
-- `env/local.env` — Postgres URLs, MinIO `S3_*` (home)
-- `env/neon.env` — Neon Postgres, Neon storage, `NEON_*` function hosts (office)
-
-Templates: `env/*.env.example`. Root `.env.example` points here; legacy root `.env` is not required. If you still have a root `.env` with `S3_*` from Neon, remove those keys or delete the file — `pnpm run workspace:status` warns when they disagree with `env/local.env` (MinIO).
+Copy `.env.example` to `.env`. That file holds Postgres URLs, `S3_*` storage, `ORIGIN`, `BETTER_AUTH_SECRET`, OAuth, email, and Stripe. `pnpm run workspace:local` or `workspace:neon` only sets the database driver pin (`.cardinal-workspace`); connection strings stay in `.env`.
 
 ## Project layout
 

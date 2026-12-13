@@ -16,6 +16,7 @@
 		type ProductSpecRow,
 		type ProductSpecSection
 	} from '#lib/domain/product-pdp.ts';
+	import { formatGroupedAmount, parseGroupedAmount } from '#lib/format.ts';
 	import { toasts } from '#lib/ui/toast.svelte.ts';
 	type ProductRow = {
 		id: number;
@@ -67,6 +68,16 @@
 	let createPriceCurrency = $state<'USD' | 'MMK'>(
 		catalogBaseCurrency === 'MMK' ? 'MMK' : 'USD'
 	);
+
+	const createPriceFractionDigits = $derived(createPriceCurrency === 'MMK' ? 0 : 2);
+
+	function blurCreatePrice(e: FocusEvent) {
+		const el = e.currentTarget as HTMLInputElement;
+		const n = parseGroupedAmount(el.value);
+		if (el.value.trim() === '') return;
+		el.value = formatGroupedAmount(n, createPriceFractionDigits);
+	}
+
 	let studioProducts = $state<ProductRow[]>([]);
 	let studioGallery = $state<GalleryRow[]>([]);
 	let hiddenGalleryIds = $state<Set<number>>(new Set());
@@ -399,11 +410,12 @@
 					id="adm-create-price"
 					class="c-input mt-1"
 					name="price"
-					type="number"
-					step={createPriceCurrency === 'MMK' ? '1' : '0.01'}
-					min="0"
-					placeholder="0"
+					type="text"
+					inputmode="decimal"
+					autocomplete="off"
+					placeholder={createPriceCurrency === 'MMK' ? '0' : '0.00'}
 					required
+					onblur={blurCreatePrice}
 				/>
 			</div>
 			<div>

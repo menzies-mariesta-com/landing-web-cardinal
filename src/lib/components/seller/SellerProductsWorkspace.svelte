@@ -11,6 +11,7 @@
 		type SellerProductRow
 	} from '#lib/domain/seller-products.ts';
 	import type { SellerActionMetric } from '#lib/domain/seller-dashboard.ts';
+	import { formatGroupedAmount, parseGroupedAmount } from '#lib/format.ts';
 	type Category = { id: number; name: string };
 	type Variant = {
 		productId: number;
@@ -55,6 +56,16 @@
 	let selected = $state(new Set<number>());
 	let undoToast = $state<{ message: string; action: string; ids: number[] } | null>(null);
 	let conflictBanner = $state<string | null>(null);
+	let createPriceCurrency = $state<'USD' | 'MMK'>('USD');
+
+	const createPriceFractionDigits = $derived(createPriceCurrency === 'MMK' ? 0 : 2);
+
+	function blurCreatePrice(e: FocusEvent) {
+		const el = e.currentTarget as HTMLInputElement;
+		const n = parseGroupedAmount(el.value);
+		if (el.value.trim() === '') return;
+		el.value = formatGroupedAmount(n, createPriceFractionDigits);
+	}
 
 	const loading = $derived(Boolean(navigating.to));
 	const metrics = $derived(buildSellerProductMetrics({ stats, payouts, permissions }));
@@ -205,13 +216,22 @@
 				<input class="c-input" name="sku" placeholder="SKU" required />
 				<HoverSelect
 					name="priceCurrency"
-					value="USD"
+					bind:value={createPriceCurrency}
 					options={[
 						{ value: 'USD', label: 'USD' },
 						{ value: 'MMK', label: 'MMK' }
 					]}
 				/>
-				<input class="c-input" name="price" type="number" step="0.01" placeholder="Price" required />
+				<input
+					class="c-input"
+					name="price"
+					type="text"
+					inputmode="decimal"
+					autocomplete="off"
+					placeholder={createPriceCurrency === 'MMK' ? '0' : '0.00'}
+					required
+					onblur={blurCreatePrice}
+				/>
 				<input class="c-input" name="stock" type="number" placeholder="Stock" />
 				<button class="c-btn-primary c-btn-sm md:col-span-2 md:w-fit min-h-11" type="submit">Create product</button>
 			</form>

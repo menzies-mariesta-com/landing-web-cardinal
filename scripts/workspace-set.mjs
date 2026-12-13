@@ -10,4 +10,4 @@ if (name !== 'local' && name !== 'neon') {
 const pinPath = join(import.meta.dirname, '..', '.cardinal-workspace');
 writeFileSync(pinPath, `${name}\n`, 'utf8');
 console.log(`[cardinal] Active workspace: ${name}`);
-console.log(`[cardinal] Ensure env/shared.env and env/${name}.env exist (see env/*.env.example)`);
+console.log('[cardinal] Database and storage values come from the project .env');

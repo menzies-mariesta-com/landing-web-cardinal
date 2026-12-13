@@ -12,6 +12,7 @@
 	import AdminStickySaveBar from '#lib/components/admin/AdminStickySaveBar.svelte';
 	import HoverSelect from '#lib/components/ui/HoverSelect.svelte';
 	import Price from '#lib/components/ui/Price.svelte';
+	import { formatGroupedAmount, parseGroupedAmount } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 
@@ -30,6 +31,13 @@
 		if (type === 'percent') return `${value}%`;
 		if (type === 'free_shipping') return '—';
 		return null;
+	}
+
+	function blurPromoValue(e: FocusEvent) {
+		const el = e.currentTarget as HTMLInputElement;
+		if (el.value.trim() === '') return;
+		const n = parseGroupedAmount(el.value);
+		el.value = formatGroupedAmount(n, 0);
 	}
 </script>
 
@@ -55,7 +63,16 @@
 					{ value: 'free_shipping', label: 'Free shipping' }
 				]}
 			/>
-			<input class="c-input" name="value" type="number" min="0" placeholder="Value" required />
+			<input
+				class="c-input"
+				name="value"
+				type="text"
+				inputmode="decimal"
+				autocomplete="off"
+				placeholder="Value"
+				required
+				onblur={blurPromoValue}
+			/>
 			<button class="c-btn-primary c-btn-sm" type="submit">Create</button>
 		</form>
 	</AdminConfirmMoneyForm>

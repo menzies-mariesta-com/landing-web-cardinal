@@ -64,18 +64,6 @@ const surfaces = [
 		id: 'R2-0081',
 		route: '/seller/settings',
 		files: ['src/routes/seller/settings/+page.svelte', 'src/routes/seller/settings/+page.server.ts']
-	},
-	{
-		id: 'R2-0091',
-		route: '/sell',
-		files: ['src/routes/sell/+page.svelte', 'src/routes/sell/+page.server.ts'],
-		skip: ['batch-undo', 'autosave-conflict', 'org-context', 'payouts-degrade']
-	},
-	{
-		id: 'R2-0101',
-		route: '/account/partnership',
-		files: ['src/routes/account/partnership/+page.svelte', 'src/routes/account/partnership/+page.server.ts'],
-		skip: ['batch-undo', 'org-context']
 	}
 ];
 

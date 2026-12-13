@@ -19,7 +19,7 @@ export async function loadSellerPanelContext(event: RequestEvent) {
 	const shopSlug = event.url.searchParams.get('shop')?.trim() || null;
 	const ctx = await getPrimarySellerContext(event.locals.user!.id, shopSlug);
 	if (!ctx) {
-		throw redirect(302, `/account/partnership?redirect=${encodeURIComponent(event.url.pathname)}`);
+		throw redirect(302, '/pricing#seller');
 	}
 	if (ctx.organization.status === 'suspended') {
 		throw error(403, 'This seller account is suspended');

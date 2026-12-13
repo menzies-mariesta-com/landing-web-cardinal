@@ -93,11 +93,10 @@ const SELLER_VIEW_PERMISSIONS = [
 	'featured:view'
 ] as const satisfies readonly AdminPermission[];
 
-export const PLATFORM_ADMIN_PERMISSIONS: AdminPermission[] = [
-	...ALL_ADMIN_PERMISSIONS.filter((p) => p.endsWith(':view')),
-	...TEAM_MANAGE_PERMISSIONS,
-	'settings:save'
-];
+/** Platform admins manage the store and sellers. Catalog operation stays with sellers. */
+export const PLATFORM_ADMIN_PERMISSIONS: AdminPermission[] = ALL_ADMIN_PERMISSIONS.filter(
+	(permission) => !(SELLER_OPERATE_PERMISSIONS as readonly string[]).includes(permission)
+);
 
 export const SELLER_PERMISSIONS: AdminPermission[] = [
 	...SELLER_VIEW_PERMISSIONS,

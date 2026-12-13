@@ -38,7 +38,6 @@
 				icon: Bell
 			},
 			{ href: '/account/security', label: 'Security & 2FA', icon: Shield },
-			{ href: '/account/partnership', label: 'Seller application', icon: Store },
 			{ href: '/account/disputes', label: 'Disputes', icon: Scale },
 			...(data.sellerOrganization
 				? [

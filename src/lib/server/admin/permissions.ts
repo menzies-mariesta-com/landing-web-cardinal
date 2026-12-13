@@ -23,21 +23,16 @@ async function ensureSystemGroup(
 	description: string,
 	permissions: AdminPermission[]
 ): Promise<number> {
-	const [existing] = await db.select().from(s.staffGroup).where(eq(s.staffGroup.slug, slug));
-	if (existing) {
-		await db
-			.update(s.staffGroup)
-			.set({ name, description, isSystem: 1 })
-			.where(eq(s.staffGroup.id, existing.id));
-		await syncGroupPermissions(existing.id, permissions);
-		return existing.id;
-	}
-	const [created] = await db
+	const [row] = await db
 		.insert(s.staffGroup)
 		.values({ slug, name, description, isSystem: 1 })
-		.returning();
-	await syncGroupPermissions(created.id, permissions);
-	return created.id;
+		.onConflictDoUpdate({
+			target: s.staffGroup.slug,
+			set: { name, description, isSystem: 1 }
+		})
+		.returning({ id: s.staffGroup.id });
+	await syncGroupPermissions(row.id, permissions);
+	return row.id;
 }
 
 export async function ensureOwnerGroup(): Promise<number> {
@@ -51,13 +46,18 @@ export async function ensureSellerGroup(): Promise<number> {
 export async function syncGroupPermissions(groupId: number, permissions: AdminPermission[]) {
 	if (permissionsMixJobs(permissions)) throw new Error(MIXED_JOB_MESSAGE);
 	const valid = permissions.filter((p) => parseAdminPermission(p));
-	const current = await db.select().from(s.staffGroupPermission).where(eq(s.staffGroupPermission.groupId, groupId));
-	const currentSet = new Set(current.map((r) => r.permission));
-	for (const p of valid) {
-		if (!currentSet.has(p)) await db.insert(s.staffGroupPermission).values({ groupId, permission: p });
+	if (valid.length) {
+		await db
+			.insert(s.staffGroupPermission)
+			.values(valid.map((permission) => ({ groupId, permission })))
+			.onConflictDoNothing({
+				target: [s.staffGroupPermission.groupId, s.staffGroupPermission.permission]
+			});
 	}
+	const current = await db.select().from(s.staffGroupPermission).where(eq(s.staffGroupPermission.groupId, groupId));
+	const validSet = new Set<string>(valid);
 	for (const row of current) {
-		if (!valid.includes(row.permission as AdminPermission)) {
+		if (!validSet.has(row.permission)) {
 			await db.delete(s.staffGroupPermission).where(eq(s.staffGroupPermission.id, row.id));
 		}
 	}
@@ -79,7 +79,12 @@ export async function assignUserToGroup(userId: string, groupId: number) {
 		throw new Error(MIXED_JOB_MESSAGE);
 	}
 
-	await db.insert(s.staffGroupMember).values({ userId, groupId });
+	await db
+		.insert(s.staffGroupMember)
+		.values({ userId, groupId })
+		.onConflictDoNothing({
+			target: [s.staffGroupMember.groupId, s.staffGroupMember.userId]
+		});
 }
 
 /** True when saving this list would let a current member both manage sellers and operate the catalog. */

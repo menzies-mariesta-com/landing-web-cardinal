@@ -70,6 +70,9 @@ describe('admin permission registry', () => {
 			expect(PLATFORM_ADMIN_PERMISSIONS).toContain(permission);
 		}
 		expect(PLATFORM_ADMIN_PERMISSIONS).toContain('settings:save');
+		expect(PLATFORM_ADMIN_PERMISSIONS).toContain('partnership:save_plans');
+		expect(PLATFORM_ADMIN_PERMISSIONS).toContain('membership:save_plans');
+		expect(PLATFORM_ADMIN_PERMISSIONS).toContain('organizations:create');
 	});
 
 	it('gives sellers operate actions and no team permission', () => {

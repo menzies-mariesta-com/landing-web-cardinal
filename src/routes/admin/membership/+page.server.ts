@@ -11,6 +11,7 @@ import {
 	savePartnershipPlan
 } from '#lib/server/partnership/plans-admin.ts';
 import type { MembershipInterval } from '#lib/domain/membership.ts';
+import { parseGroupedAmount } from '#lib/format.ts';
 
 export type AdminPlansTab = 'consumer' | 'seller';
 
@@ -65,9 +66,10 @@ export const actions: Actions = {
 			.split('\n')
 			.map((l) => l.trim())
 			.filter(Boolean);
-		const dashboardPermissions = String(fd.get('dashboardPermissions') ?? '')
-			.split('\n')
-			.map((l) => l.trim())
+		const dashboardPermissions = fd
+			.getAll('dashboardPermissions')
+			.flatMap((value) => String(value).split('\n'))
+			.map((line) => line.trim())
 			.filter(Boolean);
 		try {
 			await savePartnershipPlan({
@@ -75,7 +77,7 @@ export const actions: Actions = {
 				slug: String(fd.get('slug') ?? '').trim(),
 				name: String(fd.get('name') ?? ''),
 				tagline: String(fd.get('tagline') ?? '') || null,
-				monthlyFeeCents: Number(fd.get('monthlyFeeCents') ?? 0),
+				monthlyFeeCents: parseGroupedAmount(String(fd.get('monthlyFeeCents') ?? 0)),
 				commissionBps: Number(fd.get('commissionBps') ?? 800),
 				features,
 				dashboardPermissions,
@@ -97,7 +99,7 @@ export const actions: Actions = {
 				id: idRaw ? Number(idRaw) : undefined,
 				planId: Number(fd.get('planId')),
 				interval: String(fd.get('interval')) as MembershipInterval,
-				amountCents: Number(fd.get('amountCents') ?? 0),
+				amountCents: parseGroupedAmount(String(fd.get('amountCents') ?? 0)),
 				currency: String(fd.get('currency') ?? 'USD'),
 				isActive: fd.get('isActive') === 'on'
 			});

@@ -5,6 +5,7 @@
 		displayCurrencyLabel,
 		displayMajorToCatalogMinor
 	} from '#lib/currency/money.ts';
+	import { formatGroupedAmount } from '#lib/format.ts';
 
 	let {
 		systemMinCents,
@@ -85,8 +86,8 @@
 
 <div class="space-y-3">
 	<div class="flex justify-between text-xs font-medium text-ink">
-		<span>{minVal.toLocaleString()} {unit}</span>
-		<span>{maxVal.toLocaleString()} {unit}</span>
+		<span>{formatGroupedAmount(minVal)} {unit}</span>
+		<span>{formatGroupedAmount(maxVal)} {unit}</span>
 	</div>
 	<div class="relative h-8">
 		<div class="absolute top-1/2 h-1 w-full -translate-y-1/2 rounded-full bg-border"></div>
@@ -116,7 +117,7 @@
 		/>
 	</div>
 	<p class="text-[11px] text-ink-muted">
-		Range across active listings: {floor.toLocaleString()} – {ceiling.toLocaleString()} {unit}
+		Range across active listings: {formatGroupedAmount(floor)} – {formatGroupedAmount(ceiling)} {unit}
 		<span class="block">Prices shown in {displayCurrency}</span>
 	</p>
 </div>

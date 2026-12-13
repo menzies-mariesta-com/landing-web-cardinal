@@ -27,7 +27,7 @@ export const load: PageServerLoad = async (event) => {
 	const user = requireUser(event);
 	const shopSlug = event.url.searchParams.get('shop')?.trim() || null;
 	const ctx = await getPrimarySellerContext(user.id, shopSlug);
-	if (!ctx) throw redirect(302, '/account/partnership');
+	if (!ctx) throw redirect(302, '/pricing#seller');
 	if (ctx.organization.status === 'active') throw redirect(302, `/seller${shopSlug ? `?shop=${encodeURIComponent(shopSlug)}` : ''}`);
 	const payouts = await loadSellerPayoutSnapshot(ctx.organization.id);
 	const shopQ = ctx.organization.slug ? `?shop=${encodeURIComponent(ctx.organization.slug)}` : '';

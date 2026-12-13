@@ -8,10 +8,12 @@ export function formatOrderMoney(minor: number, currency: string, localeTag = ac
 			return new Intl.NumberFormat(localeTag, {
 				style: 'currency',
 				currency: 'MMK',
-				maximumFractionDigits: 0
+				maximumFractionDigits: 0,
+				useGrouping: true,
+				numberingSystem: 'latn'
 			}).format(minor);
 		} catch {
-			return `MMK ${minor.toLocaleString(localeTag)}`;
+			return `MMK ${minor.toLocaleString(localeTag, { useGrouping: true, numberingSystem: 'latn' })}`;
 		}
 	}
 	return formatMoney(minor, currency, localeTag);

@@ -29,6 +29,17 @@ export const SELLER_STAFF_DEFAULT: SellerPermission[] = [
 	'orders:ship'
 ];
 
+/** Boxes checked on a new seller plan. Matches the seeded Starter tier. */
+export const SELLER_PLAN_STARTER: SellerPermission[] = [
+	'dashboard:view',
+	'products:view',
+	'products:create',
+	'products:adjust_stock',
+	'orders:view',
+	'orders:ship',
+	'settings:view'
+];
+
 export const SELLER_NAV_PERMISSIONS: Record<string, SellerPermission> = {
 	'/seller': 'dashboard:view',
 	'/seller/products': 'products:view',

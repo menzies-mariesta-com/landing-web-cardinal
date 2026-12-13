@@ -146,9 +146,7 @@
 			>
 			<p class="text-xs text-ink-muted">
 				When <code class="rounded bg-surface-muted px-1">sections.editorial-video.enabled</code> is true (default), home uses
-				the 21:9 cinematic hero at <code class="rounded bg-surface-muted px-1">static/media/hero/cardinal-editorial.mp4</code>
-				(untouched source:
-				<code class="rounded bg-surface-muted px-1">cardinal-editorial.original.mp4</code>).
+				the 21:9 cinematic hero at <code class="rounded bg-surface-muted px-1">static/media/hero/cardinal-editorial.mp4</code>.
 				Set <code class="rounded bg-surface-muted px-1">enabled: false</code> for the legacy text hero. Optional
 				<code class="rounded bg-surface-muted px-1">editorialVideoNote</code>
 				for storefront placeholder text until video ships.

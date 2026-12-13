@@ -5,9 +5,21 @@
 		formatRenewalInTimezone,
 		prorationHint
 	} from '#lib/domain/membership-pricing-ux.ts';
+	import { formatMoney } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form: rawForm }: PageProps = $props();
+	const form = $derived(rawForm ?? undefined);
+	const chosenPlanSlug = $derived(
+		data.selectedPlanSlug && data.sellerPlans.some((p) => p.slug === data.selectedPlanSlug)
+			? data.selectedPlanSlug
+			: (data.sellerPlans.find((p) => p.id === data.application?.planId)?.slug ??
+				data.sellerPlans[0]?.slug ??
+				'')
+	);
+	const applicationOpen = $derived(
+		!data.application || data.application.status === 'draft'
+	);
 	let billingInterval = $state<'month' | 'year'>('month');
 
 	function priceForPlan(planId: number) {
@@ -101,7 +113,7 @@
 					{/if}
 					{#if price}
 						<p class="mt-4 text-3xl font-bold tabular-nums text-ink">
-							${(price.amountCents / 100).toFixed(2)}
+							{formatMoney(price.amountCents, 'USD')}
 							<span class="text-base font-normal text-ink-muted"
 								>/{billingInterval === 'year' ? 'yr' : 'mo'}</span
 							>
@@ -178,11 +190,101 @@
 			</p>
 		</section>
 
-		<footer class="border-t border-border pt-8 text-center text-sm text-ink-muted">
-			<p>
-				Selling on Cardinal?
-				<a class="text-brand" href="/sell">View seller plans</a>
-			</p>
-		</footer>
+		<section id="seller" class="space-y-6 border-t border-border pt-10" aria-labelledby="seller-plans-heading">
+			<header class="space-y-2 text-center">
+				<h2 id="seller-plans-heading" class="text-2xl font-bold text-ink">Sell on Cardinal</h2>
+				<p class="text-ink-muted">Pick a plan, then send your shop details. The Cardinal team reviews it.</p>
+			</header>
+
+			{#if data.sellerPlans.length === 0}
+				<p class="text-center text-sm text-ink-muted">No seller plans published yet.</p>
+			{:else}
+				<div class="grid gap-4 md:grid-cols-2">
+					{#each data.sellerPlans as plan (plan.id)}
+						<article class="c-card flex flex-col p-6">
+							<h3 class="text-xl font-bold text-ink">{plan.name}</h3>
+							{#if plan.tagline}<p class="mt-1 text-sm text-ink-muted">{plan.tagline}</p>{/if}
+							<p class="mt-4 text-3xl font-bold tabular-nums text-ink">
+								{#if plan.monthlyFeeCents === 0}
+									Free
+								{:else}
+									{formatMoney(plan.monthlyFeeCents, 'USD')}<span class="text-base font-normal text-ink-muted"
+										>/mo</span
+									>
+								{/if}
+							</p>
+							<ul class="mt-4 flex-1 space-y-1 text-sm text-ink-muted">
+								{#each plan.features ?? [] as feature (feature)}
+									<li>{feature}</li>
+								{/each}
+							</ul>
+						</article>
+					{/each}
+				</div>
+
+				{#if data.application?.status === 'approved'}
+					<div class="c-card space-y-3 p-5">
+						<p class="font-medium text-ink">You’re approved to sell.</p>
+						{#if data.sellerShopStatus === 'active'}
+							<a class="c-btn-primary min-h-11 inline-flex items-center" href="/seller">Open seller dashboard</a>
+						{:else}
+							<form method="post" action="?/continueSetup">
+								<button class="c-btn-primary min-h-11" type="submit">Create your shop</button>
+							</form>
+						{/if}
+					</div>
+				{:else if data.application?.status === 'rejected'}
+					<p class="text-sm text-ink-muted">Application not approved. Contact support to reapply.</p>
+				{:else if data.application && !applicationOpen}
+					<p class="text-sm text-ink-muted">Your application is with the Cardinal team.</p>
+				{:else if !data.signedIn}
+					<p class="text-center text-sm text-ink-muted">
+						<a class="c-btn-primary min-h-11 inline-flex items-center" href="/login?redirect=%2Fpricing%23seller"
+							>Sign in to apply</a
+						>
+					</p>
+				{:else}
+					<form id="seller-apply" method="post" action="?/apply" class="c-card grid gap-4 p-5 md:grid-cols-2">
+						{#if form?.message}<p class="md:col-span-2 text-sm text-red-600" role="alert">{form.message}</p>{/if}
+						<label class="md:col-span-2 text-xs font-medium text-ink-muted">
+							Plan
+							<select class="c-select mt-1" name="planSlug" required>
+								{#each data.sellerPlans as plan (plan.id)}
+									<option value={plan.slug} selected={plan.slug === chosenPlanSlug}>{plan.name}</option>
+								{/each}
+							</select>
+						</label>
+						<label class="text-xs font-medium text-ink-muted">
+							Business name
+							<input
+								class="c-input mt-1"
+								name="businessName"
+								value={data.application?.businessName ?? ''}
+								required
+							/>
+						</label>
+						<label class="text-xs font-medium text-ink-muted">
+							Contact phone
+							<input class="c-input mt-1" name="contactPhone" value={data.application?.contactPhone ?? ''} />
+						</label>
+						<label class="md:col-span-2 text-xs font-medium text-ink-muted">
+							Categories
+							<input
+								class="c-input mt-1"
+								name="intendedCategories"
+								value={data.application?.intendedCategories ?? ''}
+							/>
+						</label>
+						<label class="md:col-span-2 text-xs font-medium text-ink-muted">
+							Payout notes
+							<textarea class="c-input mt-1" name="payoutNotes" rows="2">{data.application?.payoutNotes ?? ''}</textarea>
+						</label>
+						<div class="md:col-span-2">
+							<button class="c-btn-primary min-h-11" type="submit">Submit application</button>
+						</div>
+					</form>
+				{/if}
+			{/if}
+		</section>
 	</div>
 </StorefrontPageShell>

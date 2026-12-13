@@ -46,7 +46,4 @@
 		</section>
 	{/if}
 
-	<p class="text-sm text-ink-muted">
-		<a class="text-brand" href="/sell">Seller plans</a> are separate from shopper membership.
-	</p>
 </div>
