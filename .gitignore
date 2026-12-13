@@ -16,6 +16,8 @@ dist
 .turbo
 .cache
 *.tsbuildinfo
+__pycache__/
+*.pyc
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
