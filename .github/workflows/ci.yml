@@ -15,8 +15,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
+      - name: Dependency SBOM (CycloneDX)
+        run: pnpm dlx @cyclonedx/cyclonedx-pnpm --output-file sbom.json --omit dev
+        continue-on-error: true
       - run: pnpm run lint
-      - run: pnpm exec vitest --project server --run
+      - run: pnpm run test:unit -- --run
       - run: pnpm run verify:business
       - run: pnpm run verify:admin-ux
       - run: pnpm run verify:storefront-perf

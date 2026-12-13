@@ -11,6 +11,8 @@ export const SETTING_COD_FEE_CENTS = 'cod_fee_cents';
 export const SETTING_BANK_TRANSFER_INSTRUCTIONS = 'bank_transfer_instructions';
 export const SETTING_FEATURE_ABANDONED_CART = 'feature_abandoned_cart';
 export const SETTING_FEATURE_GUEST_EMAIL_VERIFY_OPTIONAL = 'feature_guest_email_verify_optional';
+export const SETTING_FEATURE_MEMBERSHIP_MANUAL = 'feature_membership_manual';
+export const SETTING_FEATURE_SELLER_PLAN_MANUAL = 'feature_seller_plan_manual';
 /** JSON: homepage section visibility, copy overrides, and A/B controls (`HomeMerchConfig`). */
 export const SETTING_HOME_MERCH_JSON = 'home_merch_json';
 

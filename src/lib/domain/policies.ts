@@ -4,7 +4,7 @@ export const STORE_RETURN_WINDOW_DAYS = 7;
 
 export const POLICY_LAST_UPDATED = '2025-12-02';
 
-export const MARIESTA_SUPPORT_EMAIL = 'support@cardinal.mariesta';
+export const MARIESTA_SUPPORT_EMAIL = 'cardinal@mariesta.com';
 
 export type PolicySection = {
 	id: string;

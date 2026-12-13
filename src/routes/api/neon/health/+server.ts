@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { sql } from 'drizzle-orm';
 import { functionBaseUrl } from '@neon/env';
+import { NEON_FUNCTION_HOST_SUFFIX } from '$app/env/private';
 import { db } from '#lib/server/db/index.ts';
 import { getProbeObject, putProbeObject } from '#lib/server/storage.ts';
 import type { RequestHandler } from './$types';
@@ -45,13 +46,15 @@ export const GET: RequestHandler = async (event) => {
 			}
 		}
 
+		const functionsConfigured = Boolean(NEON_FUNCTION_HOST_SUFFIX?.trim());
+
 		const [postgres, storage, functions] = await Promise.all([
 			checkPostgres(),
 			checkStorage(),
-			checkFunction()
+			functionsConfigured ? checkFunction() : Promise.resolve(null)
 		]);
 
-		const ok = postgres && storage && functions;
+		const ok = postgres && storage && (functions === null || functions);
 
 		return withApiSecurityHeaders(
 			json(

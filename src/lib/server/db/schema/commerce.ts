@@ -11,7 +11,9 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth.schema';
 import { productVariant } from './catalog';
+import { organization } from './marketplace.ts';
 import { COUPON_TYPES, ORDER_STATUSES, PAYMENT_STATUSES } from '#lib/domain/enums.ts';
+import { DISPUTE_STATUSES, SELLER_FULFILLMENT_STATUSES } from '#lib/domain/marketplace.ts';
 
 export const orderStatusEnum = pgEnum('order_status', ORDER_STATUSES);
 export const paymentStatusEnum = pgEnum('payment_status', PAYMENT_STATUSES);
@@ -172,6 +174,9 @@ export const orderLine = pgTable(
 		variantId: integer('variant_id')
 			.notNull()
 			.references(() => productVariant.id, { onDelete: 'restrict' }),
+		organizationId: integer('organization_id')
+			.notNull()
+			.references(() => organization.id, { onDelete: 'restrict' }),
 		titleSnapshot: text('title_snapshot').notNull(),
 		skuSnapshot: text('sku_snapshot').notNull(),
 		unitPriceCents: integer('unit_price_cents').notNull(),
@@ -243,6 +248,78 @@ export const inventoryLedger = pgTable(
 	(t) => [
 		index('inventory_ledger_variant_idx').on(t.variantId),
 		index('inventory_ledger_created_idx').on(t.createdAt)
+	]
+);
+
+export const sellerFulfillmentStatusEnum = pgEnum('seller_fulfillment_status', SELLER_FULFILLMENT_STATUSES);
+export const disputeStatusEnum = pgEnum('dispute_status', DISPUTE_STATUSES);
+
+export const sellerFulfillment = pgTable(
+	'seller_fulfillment',
+	{
+		id: serial('id').primaryKey(),
+		orderId: integer('order_id')
+			.notNull()
+			.references(() => order.id, { onDelete: 'cascade' }),
+		organizationId: integer('organization_id')
+			.notNull()
+			.references(() => organization.id, { onDelete: 'restrict' }),
+		status: sellerFulfillmentStatusEnum('status').default('placed').notNull(),
+		subtotalCents: integer('subtotal_cents').notNull(),
+		shippingCents: integer('shipping_cents').default(0).notNull(),
+		commissionCents: integer('commission_cents').default(0).notNull(),
+		payoutCents: integer('payout_cents').default(0).notNull(),
+		currency: text('currency').default('MMK').notNull(),
+		createdAt: timestamp('created_at').defaultNow().notNull()
+	},
+	(t) => [
+		index('seller_fulfillment_order_idx').on(t.orderId),
+		index('seller_fulfillment_org_idx').on(t.organizationId)
+	]
+);
+
+export const payoutLedgerEntry = pgTable(
+	'payout_ledger_entry',
+	{
+		id: serial('id').primaryKey(),
+		organizationId: integer('organization_id')
+			.notNull()
+			.references(() => organization.id, { onDelete: 'cascade' }),
+		sellerFulfillmentId: integer('seller_fulfillment_id').references(() => sellerFulfillment.id, {
+			onDelete: 'set null'
+		}),
+		amountCents: integer('amount_cents').notNull(),
+		currency: text('currency').default('MMK').notNull(),
+		note: text('note'),
+		createdAt: timestamp('created_at').defaultNow().notNull()
+	},
+	(t) => [index('payout_ledger_org_idx').on(t.organizationId)]
+);
+
+export const organizationDispute = pgTable(
+	'organization_dispute',
+	{
+		id: serial('id').primaryKey(),
+		orderId: integer('order_id')
+			.notNull()
+			.references(() => order.id, { onDelete: 'cascade' }),
+		orderLineId: integer('order_line_id').references(() => orderLine.id, { onDelete: 'set null' }),
+		organizationId: integer('organization_id')
+			.notNull()
+			.references(() => organization.id, { onDelete: 'cascade' }),
+		openedByUserId: text('opened_by_user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		status: disputeStatusEnum('status').default('open').notNull(),
+		subject: text('subject').notNull(),
+		body: text('body').notNull(),
+		sellerReply: text('seller_reply'),
+		resolvedAt: timestamp('resolved_at'),
+		createdAt: timestamp('created_at').defaultNow().notNull()
+	},
+	(t) => [
+		index('organization_dispute_order_idx').on(t.orderId),
+		index('organization_dispute_org_idx').on(t.organizationId)
 	]
 );
 

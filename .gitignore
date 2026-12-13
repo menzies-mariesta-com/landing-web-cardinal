@@ -37,6 +37,9 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.test
+.cardinal-workspace
+env/*.env
+!env/*.env.example
 
 # Local platform / vendor state (regenerated locally)
 .neon

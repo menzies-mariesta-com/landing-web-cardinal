@@ -3,14 +3,18 @@ import * as s from '#lib/server/db/schema';
 import { eq, sql } from 'drizzle-orm';
 import { paymentStatusForMethod } from '#lib/domain/order-machine.ts';
 import type { CheckoutPreview } from '#lib/domain/checkout-preview.ts';
+import type { ShopDisplayCurrency } from '#lib/domain/currency.ts';
+import { parseProductPriceCurrency } from '#lib/domain/currency.ts';
+import { catalogMinorToSettlementMinor } from '#lib/currency/money.ts';
 import { cartSubtotalCents, getCartDetails } from '#lib/server/cart/index.ts';
-import { evaluateCoupon, incrementCouponUsage } from '#lib/server/checkout/coupon.ts';
+import { incrementCouponUsage } from '#lib/server/checkout/coupon.ts';
+import { evaluateCheckoutDiscount } from '#lib/server/checkout/membership-discount.ts';
+import { lineSubtotalAfterOrderDiscount } from '#lib/domain/membership.ts';
 import { quoteShipping } from '#lib/server/checkout/shipping.ts';
 import { getSetting } from '#lib/server/settings/index.ts';
 import {
 	isSettingEnabled,
 	SETTING_COD_FEE_CENTS,
-	SETTING_FEATURE_MULTI_CURRENCY,
 	SETTING_FEATURE_TAX_LINES,
 	SETTING_TAX_RULES_JSON
 } from '#lib/domain/settings-keys.ts';
@@ -22,9 +26,9 @@ import {
 import { normalizeCheckoutAddress } from '#lib/domain/checkout-address.ts';
 import { resolveCheckoutCouponCode } from '#lib/domain/checkout-coupon.ts';
 import { codFeeCentsForMethod, composeCheckoutTotalCents } from '#lib/domain/checkout-totals.ts';
+import { CHECKOUT_STOCK_RESERVATION_TTL_MS, codRiskScore } from '#lib/domain/marketplace-ops-gen1.ts';
 import { DEFAULT_USD_MMK_RATE, parseUsdMmkRate, SETTING_FX_USD_MMK } from '#lib/domain/currency.ts';
-import { alternateShopDisplayCurrency, formatCatalogMinor } from '#lib/currency/money.ts';
-import { getCatalogBaseCurrency } from '#lib/server/currency/catalog-base.ts';
+import { formatCatalogMinor } from '#lib/currency/money.ts';
 import { runOrderStatusSideEffects } from '#lib/server/orders/status-lifecycle.ts';
 
 export type CheckoutInput = {
@@ -38,6 +42,8 @@ export type CheckoutInput = {
 	giftMessage?: string;
 	placementIdempotencyKey?: string;
 	allowStripe?: boolean;
+	/** Shopper settlement currency for totals and order snapshot. */
+	settlementCurrency: ShopDisplayCurrency;
 	/** Honors account email prefs cookie at checkout; default send. */
 	sendCustomerOrderEmail?: boolean;
 };
@@ -46,9 +52,11 @@ export type PreviewInput = {
 	cartId: number;
 	shippingMethodId: number;
 	couponCode?: string;
+	userId?: string;
 	country?: string;
 	state?: string;
 	paymentMethod?: CheckoutPaymentMethod;
+	settlementCurrency: ShopDisplayCurrency;
 };
 
 async function configuredCodFeeCents(): Promise<number> {
@@ -57,27 +65,27 @@ async function configuredCodFeeCents(): Promise<number> {
 	return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
-async function secondaryDisplayLabel(catalogMinorTotal: number): Promise<string | null> {
-	if (!isSettingEnabled(await getSetting(SETTING_FEATURE_MULTI_CURRENCY, '0'))) return null;
-	const [catalogBase, usdToMmk] = await Promise.all([
-		getCatalogBaseCurrency(),
-		parseUsdMmkRate(await getSetting(SETTING_FX_USD_MMK, String(DEFAULT_USD_MMK_RATE)))
-	]);
-	const secondary = alternateShopDisplayCurrency(catalogBase);
-	return formatCatalogMinor(catalogMinorTotal, catalogBase, secondary, usdToMmk);
+async function secondaryDisplayLabel(
+	settlementMinorTotal: number,
+	settlement: ShopDisplayCurrency
+): Promise<string | null> {
+	const usdToMmk = parseUsdMmkRate(await getSetting(SETTING_FX_USD_MMK, String(DEFAULT_USD_MMK_RATE)));
+	const secondary: ShopDisplayCurrency = settlement === 'USD' ? 'MMK' : 'USD';
+	return formatCatalogMinor(settlementMinorTotal, settlement, secondary, usdToMmk);
 }
 
 export async function previewCheckoutTotals(input: PreviewInput): Promise<CheckoutPreview> {
-	const subtotal = await cartSubtotalCents(input.cartId);
-	const coupon = await evaluateCoupon(input.couponCode, subtotal);
+	const usdToMmk = parseUsdMmkRate(await getSetting(SETTING_FX_USD_MMK, String(DEFAULT_USD_MMK_RATE)));
+	const subtotal = await cartSubtotalCents(input.cartId, input.settlementCurrency, usdToMmk);
+	const discount = await evaluateCheckoutDiscount(input.userId, input.couponCode, subtotal);
 	const lines = await getCartDetails(input.cartId);
 	const shippingRaw = await quoteShipping(
 		input.shippingMethodId,
 		subtotal,
 		lines.map((l) => ({ variant: l.variant, line: { qty: l.qty } }))
 	);
-	const shipping = coupon.freeShipping ? 0 : shippingRaw;
-	const taxable = Math.max(0, subtotal - coupon.discountCents);
+	const shipping = discount.freeShipping ? 0 : shippingRaw;
+	const taxable = Math.max(0, subtotal - discount.discountCents);
 
 	let tax = 0;
 	let taxLabel: string | null = null;
@@ -100,7 +108,7 @@ export async function previewCheckoutTotals(input: PreviewInput): Promise<Checko
 
 	const total = composeCheckoutTotalCents({
 		subtotalCents: subtotal,
-		discountCents: coupon.discountCents,
+		discountCents: discount.discountCents,
 		shippingCents: shipping,
 		taxCents: tax,
 		codFeeCents: codFee
@@ -108,15 +116,16 @@ export async function previewCheckoutTotals(input: PreviewInput): Promise<Checko
 
 	return {
 		subtotal,
-		discount: coupon.discountCents,
+		discount: discount.discountCents,
 		shipping,
 		tax,
 		taxLabel,
 		codFee,
 		total,
-		couponMessage: coupon.message,
-		freeShipping: coupon.freeShipping,
-		displayTotalLabel: await secondaryDisplayLabel(total)
+		couponMessage: discount.couponMessage,
+		discountSource: discount.discountSource,
+		freeShipping: discount.freeShipping,
+		displayTotalLabel: await secondaryDisplayLabel(total, input.settlementCurrency)
 	};
 }
 
@@ -125,15 +134,19 @@ export async function previewCheckout(
 	shippingMethodId: number,
 	couponCode?: string,
 	address?: Pick<s.AddressSnapshot, 'country' | 'state'>,
-	paymentMethod?: CheckoutPaymentMethod
+	paymentMethod?: CheckoutPaymentMethod,
+	settlementCurrency: ShopDisplayCurrency = 'MMK',
+	userId?: string
 ) {
 	return previewCheckoutTotals({
 		cartId,
 		shippingMethodId,
 		couponCode,
+		userId,
 		country: address?.country,
 		state: address?.state,
-		paymentMethod
+		paymentMethod,
+		settlementCurrency
 	});
 }
 
@@ -159,6 +172,8 @@ export async function placeOrder(input: CheckoutInput) {
 	if (stackingError) throw new Error(stackingError);
 
 	const shippingAddress = normalizeCheckoutAddress(input.shippingAddress);
+
+	let checkoutDiscountSource: 'membership' | 'coupon' | null | undefined;
 
 	const created = await db.transaction(async (tx) => {
 		if (input.placementIdempotencyKey?.trim()) {
@@ -198,15 +213,19 @@ export async function placeOrder(input: CheckoutInput) {
 			cartId: input.cartId,
 			shippingMethodId: input.shippingMethodId,
 			couponCode,
+			userId: input.userId,
 			country: shippingAddress.country,
 			state: shippingAddress.state,
-			paymentMethod
+			paymentMethod,
+			settlementCurrency: input.settlementCurrency
 		});
+		checkoutDiscountSource = totals.discountSource ?? null;
 
 		const orderNumber = `CDL-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 		const giftMessage = input.giftMessage?.trim() || null;
 
-		const catalogBase = await getCatalogBaseCurrency();
+		const usdToMmk = parseUsdMmkRate(await getSetting(SETTING_FX_USD_MMK, String(DEFAULT_USD_MMK_RATE)));
+		const sellerSubtotals = new Map<number, number>();
 
 		const [created] = await tx
 			.insert(s.order)
@@ -216,7 +235,7 @@ export async function placeOrder(input: CheckoutInput) {
 				guestEmail: input.guestEmail.trim().toLowerCase(),
 				status: 'pending_confirmation',
 				paymentStatus: paymentStatusForMethod(paymentMethod),
-				currency: catalogBase,
+				currency: input.settlementCurrency,
 				subtotalCents: totals.subtotal,
 				discountCents: totals.discount,
 				shippingCents: totals.shipping,
@@ -237,15 +256,34 @@ export async function placeOrder(input: CheckoutInput) {
 				.where(eq(s.productVariant.id, variant.id));
 			if (!fresh) throw new Error('Variant missing');
 
+			const unitPriceCents = catalogMinorToSettlementMinor(
+				fresh.priceCents,
+				parseProductPriceCurrency(product.priceCurrency),
+				input.settlementCurrency,
+				usdToMmk
+			);
+
 			await tx.insert(s.orderLine).values({
 				orderId: created.id,
+				organizationId: product.organizationId,
 				variantId: fresh.id,
 				titleSnapshot: product.title,
 				skuSnapshot: fresh.sku,
-				unitPriceCents: fresh.priceCents,
+				unitPriceCents,
 				qty: line.qty,
 				shippedQty: 0
 			});
+
+			const lineGross = unitPriceCents * line.qty;
+			const lineNet = lineSubtotalAfterOrderDiscount(
+				lineGross,
+				totals.subtotal,
+				totals.discount
+			);
+			sellerSubtotals.set(
+				product.organizationId,
+				(sellerSubtotals.get(product.organizationId) ?? 0) + lineNet
+			);
 
 			await tx
 				.update(s.productVariant)
@@ -262,12 +300,52 @@ export async function placeOrder(input: CheckoutInput) {
 			});
 		}
 
+		for (const [organizationId, subtotalCents] of sellerSubtotals) {
+			const [org] = await tx
+				.select({ commissionBps: s.organization.commissionBps })
+				.from(s.organization)
+				.where(eq(s.organization.id, organizationId))
+				.limit(1);
+			const commissionBps = org?.commissionBps ?? 0;
+			const commissionCents = Math.round((subtotalCents * commissionBps) / 10000);
+			const payoutCents = subtotalCents - commissionCents;
+			const [sf] = await tx
+				.insert(s.sellerFulfillment)
+				.values({
+					orderId: created.id,
+					organizationId,
+					subtotalCents,
+					commissionCents,
+					payoutCents,
+					currency: input.settlementCurrency,
+					status: 'placed'
+				})
+				.returning();
+			await tx.insert(s.payoutLedgerEntry).values({
+				organizationId,
+				sellerFulfillmentId: sf.id,
+				amountCents: payoutCents,
+				currency: input.settlementCurrency,
+				note: `Order ${orderNumber}`
+			});
+		}
+
+		const codRisk =
+			paymentMethod === 'cod'
+				? codRiskScore({
+						regionCode: shippingAddress.country,
+						basketCents: totals.total,
+						isGuest: !input.userId
+					})
+				: null;
 		await tx.insert(s.orderEvent).values({
 			orderId: created.id,
 			type: 'placed',
 			actorUserId: input.userId,
 			payload: {
 				paymentMethod,
+				checkoutReservationTtlMs: CHECKOUT_STOCK_RESERVATION_TTL_MS,
+				...(codRisk != null ? { codRiskScore: codRisk } : {}),
 				...(giftMessage ? { giftMessage } : {})
 			}
 		});
@@ -277,7 +355,9 @@ export async function placeOrder(input: CheckoutInput) {
 
 		return created;
 	});
-	if (couponCode) await incrementCouponUsage(couponCode);
+	if (couponCode && checkoutDiscountSource === 'coupon') {
+		await incrementCouponUsage(couponCode);
+	}
 	const status = created.status as 'pending_confirmation';
 	await runOrderStatusSideEffects(
 		{

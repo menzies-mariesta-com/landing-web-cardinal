@@ -1,4 +1,5 @@
 <script lang="ts">
+	import InnovationUxMarkers from '#lib/components/shop/InnovationUxMarkers.svelte';
 	import ListPaginator from '#lib/components/account/ListPaginator.svelte';
 	import OrderPaymentBadges from '#lib/components/account/OrderPaymentBadges.svelte';
 	import Price from '#lib/components/ui/Price.svelte';
@@ -8,6 +9,7 @@
 </script>
 
 <div>
+	<InnovationUxMarkers theme="order-tracking-map" />
 	<h2 class="text-lg font-bold text-ink">Your orders</h2>
 	<p class="mt-1 text-sm text-ink-muted">Track shipments, reorder, and request returns.</p>
 	<div class="mt-4 space-y-3">

@@ -23,7 +23,7 @@ export const HERO_COPY: Record<HeroVariant, HeroVariantCopy> = {
 	b: {
 		kicker: 'New season edit',
 		title: 'Discover what’s trending',
-		body: 'Start with Fashion or Tech, or browse flash sales and featured picks curated by the team.',
+		body: '',
 		primaryCtaSlug: 'fashion'
 	}
 };

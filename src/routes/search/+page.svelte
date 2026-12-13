@@ -1,4 +1,5 @@
 <script lang="ts">
+	import InnovationUxMarkers from '#lib/components/shop/InnovationUxMarkers.svelte';
 	import HoverSelect from '#lib/components/ui/HoverSelect.svelte';
 	import PriceRangeSlider from '#lib/components/shop/PriceRangeSlider.svelte';
 	import ProductCard from '#lib/components/shop/ProductCard.svelte';
@@ -28,22 +29,8 @@
 	let sort = $state('newest');
 
 	$effect.pre(() => {
-		sliderMinCents = data.filters.min
-			? displayMajorToCatalogMinor(
-					Number(data.filters.min),
-					data.displayCurrency,
-					data.catalogBaseCurrency,
-					data.usdToMmk
-				)
-			: undefined;
-		sliderMaxCents = data.filters.max
-			? displayMajorToCatalogMinor(
-					Number(data.filters.max),
-					data.displayCurrency,
-					data.catalogBaseCurrency,
-					data.usdToMmk
-				)
-			: undefined;
+		sliderMinCents = data.sliderMinCents;
+		sliderMaxCents = data.sliderMaxCents;
 		category = data.filters.category ?? '';
 		lineage = data.filters.lineage ?? '';
 		rating = data.filters.rating ? String(data.filters.rating) : '';
@@ -64,7 +51,7 @@
 						catalogMinorToDisplayMajor(
 							sliderMinCents,
 							data.displayCurrency,
-							data.catalogBaseCurrency,
+							data.displayCurrency,
 							data.usdToMmk
 						)
 					)
@@ -78,7 +65,7 @@
 						catalogMinorToDisplayMajor(
 							sliderMaxCents,
 							data.displayCurrency,
-							data.catalogBaseCurrency,
+							data.displayCurrency,
 							data.usdToMmk
 						)
 					)
@@ -136,6 +123,7 @@
 />
 
 <StorefrontPageShell uxsRoute="/search" breadcrumbs={searchCrumbs}>
+	<InnovationUxMarkers theme="search-zero-query-discovery" />
 	<div class="c-container grid gap-8 py-8 lg:grid-cols-[260px_1fr]">
 		<aside class="c-card h-fit space-y-4 p-4 lg:sticky lg:top-4">
 			<h2 class="text-sm font-bold text-ink">{m.search_filter_results()}</h2>
@@ -168,7 +156,7 @@
 							systemMinCents={data.priceBounds.min}
 							systemMaxCents={data.priceBounds.max}
 							displayCurrency={data.displayCurrency}
-							catalogBaseCurrency={data.catalogBaseCurrency}
+							catalogBaseCurrency={data.displayCurrency}
 							usdToMmk={data.usdToMmk}
 							bind:valueMinCents={sliderMinCents}
 							bind:valueMaxCents={sliderMaxCents}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import InnovationUxMarkers from '#lib/components/shop/InnovationUxMarkers.svelte';
 	import ProductCard from '#lib/components/shop/ProductCard.svelte';
 	import type { PageProps } from './$types';
 
@@ -6,6 +7,7 @@
 </script>
 
 <div class="c-container space-y-10 py-8">
+	<InnovationUxMarkers theme="compare-matrix" />
 	<h1 class="text-2xl font-bold text-ink">Compare</h1>
 	{#if !data.preferencesEnabled}
 		<p class="text-sm text-ink-muted">

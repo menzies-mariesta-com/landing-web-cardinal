@@ -1,4 +1,5 @@
 <script lang="ts">
+	import InnovationUxMarkers from '#lib/components/shop/InnovationUxMarkers.svelte';
 	import Price from '#lib/components/ui/Price.svelte';
 	import StorefrontEmptyState from '#lib/components/shop/StorefrontEmptyState.svelte';
 	import StorefrontImage from '#lib/components/shop/StorefrontImage.svelte';
@@ -37,6 +38,7 @@
 />
 
 <StorefrontPageShell uxsRoute="/cart" breadcrumbs={cartCrumbs}>
+	<InnovationUxMarkers theme="cart-glanceable-summary" />
 	<div class="c-container max-w-4xl py-8">
 		<h1 class="text-2xl font-bold text-ink">{m.cart_title()}</h1>
 		{#if form?.message}
@@ -54,8 +56,17 @@
 				/>
 			</div>
 		{:else}
-			<ul class="mt-6 divide-y divide-border rounded-sm border border-border bg-surface">
-				{#each data.lines as line (line.id)}
+			{#each data.sellerGroups as group (group.organizationId)}
+				<h2 class="mt-6 text-sm font-semibold text-ink">
+					Items from
+					{#if group.slug}
+						<a class="text-brand no-underline" href="/s/{group.slug}">{group.displayName}</a>
+					{:else}
+						{group.displayName}
+					{/if}
+				</h2>
+			<ul class="mt-2 divide-y divide-border rounded-sm border border-border bg-surface">
+				{#each group.lines as line (line.id)}
 					<li class="flex flex-wrap items-center justify-between gap-4 p-4">
 						<div class="flex min-w-0 flex-1 items-center gap-3">
 							<StorefrontImage
@@ -101,13 +112,37 @@
 							<input type="hidden" name="lineId" value={line.id} />
 							<button class="c-btn-ghost c-btn-sm c-touch text-red-600" type="submit">{m.cart_remove()}</button>
 						</form>
-						<Price cents={line.lineTotalCents} class="min-w-[5rem] text-right font-semibold" />
+						<Price
+							cents={line.lineTotalCents}
+							catalogBase={data.displayCurrency}
+							class="min-w-[5rem] text-right font-semibold"
+						/>
 					</li>
 				{/each}
 			</ul>
-			<div class="mt-6 flex min-h-[3rem] items-center justify-between border-t border-border pt-4">
-				<span class="text-lg text-ink">{m.cart_subtotal()}</span>
-				<Price cents={data.subtotal} class="text-xl font-bold" />
+			{/each}
+			<div class="mt-6 space-y-2 border-t border-border pt-4">
+				<div class="flex min-h-[3rem] items-center justify-between">
+					<span class="text-lg text-ink">{m.cart_subtotal()}</span>
+					<Price cents={data.subtotal} catalogBase={data.displayCurrency} class="text-xl font-bold" />
+				</div>
+				{#if data.preview && 'discount' in data.preview && data.preview.discount > 0}
+					<div class="flex justify-between text-sm text-green-700">
+						<span
+							>{data.preview.discountSource === 'membership'
+								? 'Membership savings (est.)'
+								: 'Promo savings (est.)'}</span
+						>
+						<span>-<Price cents={data.preview.discount} catalogBase={data.displayCurrency} /></span>
+					</div>
+					{#if data.preview.couponMessage}
+						<p class="text-xs text-green-700">{data.preview.couponMessage}</p>
+					{/if}
+				{:else}
+					<p class="text-xs text-ink-muted">
+						<a class="text-brand" href="/pricing">Member plans</a> save at checkout when you subscribe.
+					</p>
+				{/if}
 			</div>
 			<div class="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center">
 				<a href="/search" class="c-btn-secondary c-touch inline-flex justify-center sm:order-1">{m.cart_continue()}</a>

@@ -37,7 +37,28 @@
 				pageParam="lines"
 			/>
 		{/if}
-		<p class="mt-4 text-right text-lg font-bold text-ink">Total <Price cents={o.totalCents} /></p>
+		<dl class="mt-4 space-y-1 text-sm">
+			<div class="flex justify-between">
+				<dt class="text-ink-muted">Subtotal</dt>
+				<dd><Price cents={o.subtotalCents} /></dd>
+			</div>
+			{#if o.discountCents > 0}
+				<div class="flex justify-between text-green-700">
+					<dt>Member / promo savings</dt>
+					<dd>−<Price cents={o.discountCents} /></dd>
+				</div>
+			{/if}
+			{#if o.shippingCents > 0}
+				<div class="flex justify-between">
+					<dt class="text-ink-muted">Shipping</dt>
+					<dd><Price cents={o.shippingCents} /></dd>
+				</div>
+			{/if}
+			<div class="flex justify-between border-t border-border pt-2 text-lg font-bold text-ink">
+				<dt>Total</dt>
+				<dd><Price cents={o.totalCents} /></dd>
+			</div>
+		</dl>
 		<p class="mt-4 text-xs text-ink-muted">
 			Store returns: {data.returnPolicy.windowDays} days from delivery.
 			<a class="text-brand" href="/returns">Full policy &amp; lifetime labor warranty</a>

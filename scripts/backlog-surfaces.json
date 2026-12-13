@@ -9,7 +9,9 @@
 		{ "path": "/c/[...slug]", "name": "Category" },
 		{ "path": "/about", "name": "About" },
 		{ "path": "/contact", "name": "Contact" },
-		{ "path": "/returns", "name": "Returns policy" }
+		{ "path": "/returns", "name": "Returns policy" },
+		{ "path": "/pricing", "name": "Consumer membership pricing" },
+		{ "path": "/sell", "name": "Seller plans" }
 	],
 	"accountRoutes": [
 		{ "path": "/account", "name": "Account overview" },
@@ -17,6 +19,10 @@
 		{ "path": "/account/orders/[id]", "name": "Order detail" },
 		{ "path": "/account/addresses", "name": "Addresses" },
 		{ "path": "/account/wishlist", "name": "Wishlist" },
+		{ "path": "/account/membership", "name": "Membership" },
+		{ "path": "/account/partnership", "name": "Seller application" },
+		{ "path": "/account/membership", "name": "Membership" },
+		{ "path": "/account/partnership", "name": "Seller application" },
 		{ "path": "/account/security", "name": "Security" },
 		{ "path": "/invite/[token]", "name": "Team invite accept" }
 	],
@@ -41,7 +47,9 @@
 		{ "path": "/admin/import", "name": "Import" },
 		{ "path": "/admin/team", "name": "Team" },
 		{ "path": "/admin/featured", "name": "Featured collections" },
-		{ "path": "/admin/audit", "name": "Audit log" }
+		{ "path": "/admin/audit", "name": "Audit log" },
+		{ "path": "/admin/membership", "name": "Consumer membership" },
+		{ "path": "/admin/partnership", "name": "Partnership program" }
 	],
 	"homeSections": [
 		{ "path": "/", "name": "hero" },
