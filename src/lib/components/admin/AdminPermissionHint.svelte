@@ -1,6 +1,8 @@
 <script lang="ts">
-	import type { AdminPermission } from '#lib/domain/admin-permissions.ts';
+	import { page } from '$app/state';
 	import { ADMIN_PERMISSION_LABELS } from '#lib/admin/permission-labels.ts';
+	import type { AdminPermission } from '#lib/domain/admin-permissions.ts';
+	import { panelJob } from '#lib/domain/admin-permissions.ts';
 
 	let {
 		permission,
@@ -13,6 +15,7 @@
 	const needed = $derived(
 		anyOf?.length ? anyOf.join(' or ') : permission ? (ADMIN_PERMISSION_LABELS[permission] ?? permission) : 'additional permission'
 	);
+	const job = $derived(panelJob((page.data.adminPermissions ?? []) as string[]));
 </script>
 
 <div
@@ -20,7 +23,12 @@
 	data-adm-feature="permission-hint"
 	role="status"
 >
-	<span class="font-medium">Not available.</span>
-	Your role needs <code class="rounded bg-white/80 px-1 font-mono">{needed}</code>. Ask a store owner in
-	<a class="text-brand underline" href="/admin/team">Team</a>.
+	{#if job === 'admin'}
+		<span class="font-medium">View only.</span>
+		Sellers change products, stock, and orders.
+	{:else}
+		<span class="font-medium">Not available.</span>
+		Your account needs <code class="rounded bg-white/80 px-1 font-mono">{needed}</code>. An admin manages sellers
+		from <a class="text-brand underline" href="/admin/team">Team</a>.
+	{/if}
 </div>

@@ -3,6 +3,11 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
+	"packageManager": "pnpm@12.29.0",
+	"engines": {
+		"node": ">=22",
+		"pnpm": ">=10"
+	},
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*",
@@ -10,6 +15,7 @@
 		"#lib/server/db/schema": "./src/lib/server/db/schema.ts"
 	},
 	"scripts": {
+		"preinstall": "node scripts/ensure-pnpm.mjs",
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
@@ -20,10 +26,10 @@
 		"format": "prettier --write .",
 		"test:unit": "vitest --project server",
 		"test:browser": "vitest --project client",
-		"test": "npm run test:unit -- --run && npm run test:e2e",
+		"test": "vitest --project server --run && pnpm run test:e2e",
 		"test:e2e": "playwright install && playwright test",
 		"test:e2e:smoke": "playwright test e2e/smoke.e2e.ts e2e/business-journeys.e2e.ts e2e/storefront-tst-a11y.e2e.ts",
-		"build:preview": "npm run db:push && npm run db:seed && npm run build",
+		"build:preview": "pnpm run db:push && pnpm run db:seed && pnpm run build",
 		"db:migrate-search": "node --env-file=.env --import tsx scripts/migrate-search-fts.ts",
 		"db:refresh-search": "node --env-file=.env --import tsx scripts/refresh-product-search.ts",
 		"db:push": "drizzle-kit push",
@@ -36,7 +42,7 @@
 		"backlog:regen": "node scripts/generate-improvement-backlog.mjs",
 		"backlog:sync": "node scripts/sync-cardinal-roadmap-backlog.mjs",
 		"backlog:validate": "node scripts/validate-backlog.mjs",
-		"backlog:roadmap": "npm run backlog:regen && npm run backlog:sync",
+		"backlog:roadmap": "pnpm run backlog:regen && pnpm run backlog:sync",
 		"verify:account-ux": "node scripts/verify-account-ux.mjs",
 		"verify:admin-ux": "node scripts/verify-admin-ux.mjs",
 		"verify:storefront-perf": "node scripts/verify-storefront-perf.mjs",
@@ -44,7 +50,7 @@
 		"verify:storefront-testing": "node scripts/verify-storefront-testing.mjs",
 		"verify:storefront-a11y": "node scripts/verify-storefront-a11y.mjs",
 		"test:e2e:a11y": "playwright test e2e/storefront-a11y-global.e2e.ts e2e/storefront-a11y-smoke.e2e.ts",
-		"mark:a11y-done": "node scripts/mark-a11y-done.mjs && npm run backlog:sync",
+		"mark:a11y-done": "node scripts/mark-a11y-done.mjs && pnpm run backlog:sync",
 		"test:e2e:cod": "E2E_SEED=1 node --env-file=.env node_modules/@playwright/test/cli.js test e2e/cod-checkout.spec.ts",
 		"test:e2e:tst-a11y": "playwright test e2e/storefront-tst-a11y.e2e.ts",
 		"business:artifacts": "node scripts/generate-business-artifacts.mjs",
@@ -92,6 +98,7 @@
 		"@vitest/browser-playwright": "^5.1.0",
 		"auth": "^1.7.25",
 		"better-auth": "^1.7.25",
+		"dotenv": "17.4.2",
 		"drizzle-kit": "^0.31.11",
 		"drizzle-orm": "^0.45.4",
 		"eslint": "^10.15.0",

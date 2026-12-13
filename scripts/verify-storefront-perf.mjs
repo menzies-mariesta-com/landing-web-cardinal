@@ -63,8 +63,8 @@ if (!corpus.includes('storefrontHtmlCacheControl')) {
 }
 
 const unit = spawnSync(
-	'npm',
-	['run', 'test:unit', '--', '--run', 'src/lib/perf/storefront-cache-policy.test.ts', 'src/lib/perf/storefront-seo.test.ts'],
+	'pnpm',
+	['exec', 'vitest', '--project', 'server', '--run', 'src/lib/perf/storefront-cache-policy.test.ts', 'src/lib/perf/storefront-seo.test.ts'],
 	{ cwd: root, stdio: 'inherit', shell: true }
 );
 if (unit.status !== 0) failed = true;

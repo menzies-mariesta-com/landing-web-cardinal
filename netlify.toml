@@ -2,7 +2,7 @@
 # HTML responses also get CSP/HSTS from src/lib/server/http/security-headers.ts at runtime.
 
 [build]
-  command = "npm run build"
+  command = "pnpm run build"
   # Client/prerendered assets (adapter-netlify >=7). SSR/edge live under .netlify/v1/.
   publish = "build"
 
@@ -14,10 +14,10 @@
   SECRETS_SCAN_OMIT_KEYS = "NEON_BRANCH,ORIGIN"
 
 [context.deploy-preview]
-  command = "npm run build:preview"
+  command = "pnpm run build:preview"
 
 [context.production]
-  command = "npm run build"
+  command = "pnpm run build"
 
 # Static/asset responses: baseline headers. Dynamic HTML CSP is applied in SvelteKit hooks.
 [[headers]]

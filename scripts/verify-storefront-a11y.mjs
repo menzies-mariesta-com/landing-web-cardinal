@@ -73,8 +73,8 @@ if (!corpus.includes('skip-to-main')) {
 }
 
 const unit = spawnSync(
-	'npm',
-	['run', 'test:unit', '--', '--run', 'src/lib/a11y/a11y-route-registry.test.ts'],
+	'pnpm',
+	['exec', 'vitest', '--project', 'server', '--run', 'src/lib/a11y/a11y-route-registry.test.ts'],
 	{ cwd: root, stdio: 'inherit', shell: true }
 );
 if (unit.status !== 0) failed = true;

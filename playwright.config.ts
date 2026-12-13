@@ -25,8 +25,8 @@ if (existsSync(envPath)) {
 const otpFile = join(tmpdir(), 'cardinal-e2e-otp.txt');
 const seedBeforePreview = Boolean(process.env.DATABASE_URL) && process.env.E2E_SEED === '1';
 const previewCommand = seedBeforePreview
-	? 'npm run db:push:ci && node --env-file=.env --import tsx src/lib/server/db/seed.ts && npm run build && npm run preview'
-	: 'npm run build && npm run preview';
+	? 'pnpm run db:push:ci && node --env-file=.env --import tsx src/lib/server/db/seed.ts && pnpm run build && pnpm run preview'
+	: 'pnpm run build && pnpm run preview';
 
 const webServerEnv = {
 	...process.env,

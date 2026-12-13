@@ -50,15 +50,19 @@ src/lib/paraglide
 .claude/
 .vscode/
 
-# Generated backlog / roadmap (regen via npm run backlog:*)
+# Generated backlog / roadmap (regen via pnpm run backlog:*)
 docs/*
+!docs/PAYMENTS-STRIPE-SEAM.md
+!docs/SEARCH-FTS.md
+!docs/runbooks/
+!docs/runbooks/journeys/
+!docs/runbooks/journeys/*.md
 
 # Scratch / non-app entrypoints
 hello.ts
 
 # Logs
 *.log
-npm-debug.log*
 pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*

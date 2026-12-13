@@ -17,43 +17,44 @@ Cardinal is a full-featured ecommerce storefront and admin console built with **
 ## Prerequisites
 
 - **Node.js 22** (matches Netlify CI)
+- **pnpm** 12.29.0 (`packageManager` in `package.json`)
 - A **Neon** project with pooled and direct connection strings
 - Optional: object storage credentials, transactional email API key, OAuth client IDs (see `.env.example`)
 
 ## Getting started
 
 ```sh
-npm install
+pnpm install
 cp .env.example .env
 ```
 
 Fill in `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `ORIGIN`, and `BETTER_AUTH_SECRET` at minimum. Then sync the schema and seed demo catalog data:
 
 ```sh
-npm run db:push
-npm run db:seed
-npm run dev
+pnpm run db:push
+pnpm run db:seed
+pnpm run dev
 ```
 
-Open the dev server URL (default `http://localhost:5173`). Paraglide messages are generated during dev/build from `messages/`; if imports fail after a fresh clone, run `npm run dev` or `npm run prepare` once.
+Open the dev server URL (default `http://localhost:5173`). Paraglide messages are generated during dev/build from `messages/`; if imports fail after a fresh clone, run `pnpm run dev` or `pnpm run prepare` once.
 
 ## Scripts
 
 | Command | Purpose |
 |---------|---------|
-| `npm run dev` | Local development server |
-| `npm run build` | Production build |
-| `npm run preview` | Preview the production build |
-| `npm run check` | Typecheck with `svelte-check` |
-| `npm run lint` | Prettier + ESLint |
-| `npm run format` | Format with Prettier |
-| `npm run test:unit` | Vitest (server project) |
-| `npm run test:e2e` | Playwright end-to-end tests |
-| `npm run test:e2e:smoke` | Shorter storefront smoke suite |
-| `npm run db:push` | Push Drizzle schema to the database |
-| `npm run db:seed` | Seed products, settings, demo users |
-| `npm run db:studio` | Drizzle Studio |
-| `npm run build:preview` | DB push + seed + build (Netlify deploy previews) |
+| `pnpm run dev` | Local development server |
+| `pnpm run build` | Production build |
+| `pnpm run preview` | Preview the production build |
+| `pnpm run check` | Typecheck with `svelte-check` |
+| `pnpm run lint` | Prettier + ESLint |
+| `pnpm run format` | Format with Prettier |
+| `pnpm run test:unit` | Vitest (server project) |
+| `pnpm run test:e2e` | Playwright end-to-end tests |
+| `pnpm run test:e2e:smoke` | Shorter storefront smoke suite |
+| `pnpm run db:push` | Push Drizzle schema to the database |
+| `pnpm run db:seed` | Seed products, settings, demo users |
+| `pnpm run db:studio` | Drizzle Studio |
+| `pnpm run build:preview` | DB push + seed + build (Netlify deploy previews) |
 
 ## Environment variables
 
@@ -77,11 +78,11 @@ e2e/           Playwright specs
 scripts/       DB helpers, verification, backlog tooling (local)
 ```
 
-Application code lives under `src/`. Large generated planning files (`docs/CARDINAL_ROADMAP.md`, `docs/improvement-backlog.yaml`, and related backlog JSON) are gitignored; recreate them with `npm run backlog:roadmap` when you need the roadmap locally. CI regenerates the backlog YAML before validation. Configuration for build, lint, and deploy stays at the repo root (`vite.config.ts`, `drizzle.config.ts`, `netlify.toml`, `.github/workflows/`).
+Application code lives under `src/`. Large generated planning files (`docs/CARDINAL_ROADMAP.md`, `docs/improvement-backlog.yaml`, and related backlog JSON) are gitignored; recreate them with `pnpm run backlog:roadmap` when you need the roadmap locally. CI regenerates the backlog YAML before validation. Configuration for build, lint, and deploy stays at the repo root (`vite.config.ts`, `drizzle.config.ts`, `netlify.toml`, `.github/workflows/`).
 
 ## Deployment
 
-Production builds use `npm run build` and publish the Netlify adapter output (see `netlify.toml`). Deploy previews run `npm run build:preview` so the database schema and seed data are applied before the build.
+Production builds use `pnpm run build` and publish the Netlify adapter output (see `netlify.toml`). Deploy previews run `pnpm run build:preview` so the database schema and seed data are applied before the build.
 
 Set production environment variables in the Netlify UI; never commit `.env` files.
 

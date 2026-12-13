@@ -107,7 +107,7 @@ function renderBacklogSection(items, doneIds) {
 	lines.push('## Detailed improvement backlog');
 	lines.push('');
 	lines.push(
-		'Generated from [`improvement-backlog.yaml`](improvement-backlog.yaml). Regenerate with `npm run backlog:roadmap`. Shipped **done** items in the summary above are out of scope for this checklist.'
+		'Generated from [`improvement-backlog.yaml`](improvement-backlog.yaml). Regenerate with `pnpm run backlog:roadmap`. Shipped **done** items in the summary above are out of scope for this checklist.'
 	);
 	lines.push('');
 	lines.push('### Pillar summary');

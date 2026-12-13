@@ -31,7 +31,7 @@ for (const cap of surfaces.businessCapabilities ?? []) {
 	}
 }
 
-const unit = spawnSync('npm', ['run', 'test:unit', '--', '--run', 'src/lib/domain/currency-preference.test.ts', 'src/lib/business/journey-integration.test.ts', 'src/lib/domain/business-capabilities.test.ts', 'src/lib/domain/order-status-behavior.test.ts'], {
+const unit = spawnSync('pnpm', ['exec', 'vitest', '--project', 'server', '--run', 'src/lib/domain/currency-preference.test.ts', 'src/lib/business/journey-integration.test.ts', 'src/lib/domain/business-capabilities.test.ts', 'src/lib/domain/order-status-behavior.test.ts'], {
 	cwd: root,
 	stdio: 'inherit',
 	shell: true

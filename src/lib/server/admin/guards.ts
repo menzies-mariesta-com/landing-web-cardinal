@@ -4,6 +4,7 @@ import type { AdminPermission } from '#lib/domain/admin-permissions.ts';
 import { isAdminRole, requireUser } from '#lib/server/guards.ts';
 import {
 	ensureOwnerGroup,
+	ensureSellerGroup,
 	ensureUserInOwnerGroup,
 	getEffectiveAdminPermissions,
 	permissionSetHas
@@ -37,6 +38,7 @@ export async function loadAdminPanelContext(event: RequestEvent) {
 		throw redirect(302, `/login?redirect=${encodeURIComponent(event.url.pathname)}`);
 	}
 	await ensureOwnerGroup();
+	await ensureSellerGroup();
 	const userId = event.locals.user!.id;
 	let permissions = await getEffectiveAdminPermissions(userId, event.locals.role);
 	if (permissions.size === 0 && event.locals.role === 'admin') {

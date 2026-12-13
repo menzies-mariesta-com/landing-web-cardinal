@@ -9,7 +9,7 @@
 	import AdminIfCan from '#lib/components/admin/AdminIfCan.svelte';
 	import AdminResponsiveTable from '#lib/components/admin/AdminResponsiveTable.svelte';
 	import HoverSelect from '#lib/components/ui/HoverSelect.svelte';
-	import { ADMIN_PERMISSION_MATRIX } from '#lib/domain/admin-permissions.ts';
+	import { ADMIN_PERMISSION_MATRIX, groupJobLabel, panelJob } from '#lib/domain/admin-permissions.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -17,6 +17,9 @@
 	const resources = Object.keys(ADMIN_PERMISSION_MATRIX) as (keyof typeof ADMIN_PERMISSION_MATRIX)[];
 	const q = $derived(page.url.searchParams.get('q') ?? '');
 	const invites = $derived(filterAdminRows(data.invites, q, (i) => [i.email, i.groupIds.join(' ')].join(' ')));
+	const inviteGroups = $derived(
+		[...data.groups].sort((a, b) => Number(b.isSystem) - Number(a.isSystem) || a.name.localeCompare(b.name))
+	);
 	let selected = $state(new Set<string>());
 
 	function onRowSelect(id: string, checked: boolean) {
@@ -39,8 +42,7 @@
 <section class="c-card p-5">
 	<h2 class="text-sm font-bold text-ink">Invite teammate</h2>
 	<p class="mt-1 text-xs text-ink-muted">
-		Requires <code class="rounded bg-surface-muted px-1">team:invite</code>. Email includes sign-in options (Google, email
-		OTP, and other providers you configured).
+		Admins oversee the catalog and manage sellers. Sellers change products, stock, and orders. One person cannot do both.
 	</p>
 	<form method="post" action="?/invite" class="mt-4 grid gap-3 md:grid-cols-2">
 		<input class="c-input" type="email" name="email" placeholder="colleague@example.com" required />
@@ -48,7 +50,7 @@
 			name="groupId"
 			required
 			placeholder="Assign group…"
-			options={data.groups.map((g) => ({ value: String(g.id), label: g.name }))}
+			options={inviteGroups.map((g) => ({ value: String(g.id), label: g.name }))}
 		/>
 		<textarea class="c-input md:col-span-2" name="message" rows="2" placeholder="Optional note in the invite email"></textarea>
 		<button class="c-btn-primary c-btn-sm md:w-fit" type="submit">Send invite</button>
@@ -104,16 +106,16 @@
 
 <section class="mt-8">
 	<div class="flex flex-wrap items-baseline justify-between gap-2">
-		<h2 class="text-sm font-bold text-ink">Staff effective permissions</h2>
+		<h2 class="text-sm font-bold text-ink">People</h2>
 		<a class="c-btn-secondary c-btn-sm no-underline" href="/admin/team/matrix">Download staff matrix CSV</a>
 	</div>
-	<p class="mt-1 text-xs text-ink-muted">Union of group permissions per teammate (what the server enforces).</p>
+	<p class="mt-1 text-xs text-ink-muted">Job comes from the permissions the server enforces.</p>
 	<div class="c-card mt-3 overflow-x-auto">
 		<table class="c-table text-xs">
 			<thead>
 				<tr>
-					<th>Staff</th>
-					<th>Role</th>
+					<th>Person</th>
+					<th>Job</th>
 					<th>Grants</th>
 				</tr>
 			</thead>
@@ -124,7 +126,7 @@
 							<span class="font-medium">{row.name}</span>
 							<span class="block font-mono text-ink-muted">{row.email}</span>
 						</td>
-						<td class="capitalize">{row.role}</td>
+						<td class="capitalize">{panelJob(row.permissions)}</td>
 						<td class="font-mono text-[10px] leading-relaxed text-ink-muted">{row.permissions.join(', ')}</td>
 					</tr>
 				{/each}
@@ -205,7 +207,7 @@
 				</form>
 				</AdminIfCan>
 			{:else}
-				<p class="mt-2 text-xs text-ink-muted">Store owners group includes all permissions and cannot be edited.</p>
+				<p class="mt-2 text-xs text-ink-muted">{g.description}</p>
 			{/if}
 		</div>
 	{/each}
@@ -248,8 +250,7 @@
 		<thead>
 			<tr>
 				<th>User</th>
-				<th>Role</th>
-				<th>Group ID</th>
+				<th>Job</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -259,8 +260,7 @@
 						<span class="font-medium">{m.name}</span>
 						<span class="block font-mono text-xs text-ink-muted">{m.email}</span>
 					</td>
-					<td class="capitalize">{m.role}</td>
-					<td class="font-mono text-xs">{m.groupId}</td>
+					<td>{groupJobLabel(m.groupSlug)}</td>
 				</tr>
 			{/each}
 		</tbody>

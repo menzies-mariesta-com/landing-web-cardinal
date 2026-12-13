@@ -2,12 +2,15 @@ import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import {
 	ADMIN_PERMISSION_MATRIX,
-	type AdminPermission
+	MIXED_JOB_MESSAGE,
+	type AdminPermission,
+	permissionsMixJobs
 } from '#lib/domain/admin-permissions.ts';
 import { requireAdminPermission } from '#lib/server/admin/guards.ts';
 import { createTeamInvite, listPendingInvites, revokeInvite } from '#lib/server/admin/invites.ts';
 import {
 	getEffectiveAdminPermissions,
+	groupUpdateMixesMembers,
 	listStaffGroups,
 	syncGroupPermissions
 } from '#lib/server/admin/permissions.ts';
@@ -24,13 +27,16 @@ export const load: PageServerLoad = async (event) => {
 	const members = await db
 		.select({
 			groupId: s.staffGroupMember.groupId,
+			groupSlug: s.staffGroup.slug,
+			groupName: s.staffGroup.name,
 			userId: s.staffGroupMember.userId,
 			name: s.user.name,
 			email: s.user.email,
 			role: s.user.role
 		})
 		.from(s.staffGroupMember)
-		.innerJoin(s.user, eq(s.staffGroupMember.userId, s.user.id));
+		.innerJoin(s.user, eq(s.staffGroupMember.userId, s.user.id))
+		.innerJoin(s.staffGroup, eq(s.staffGroupMember.groupId, s.staffGroup.id));
 
 	const userIds = [...new Set(members.map((m) => m.userId))];
 	const staffEffective = await Promise.all(
@@ -80,6 +86,7 @@ export const actions: Actions = {
 			.replace(/\s+/g, '-');
 		const permissions = fd.getAll('permissions').map(String) as AdminPermission[];
 		if (!name || !slug) return fail(400, { message: 'Name and slug required' });
+		if (permissionsMixJobs(permissions)) return fail(400, { message: MIXED_JOB_MESSAGE });
 		const [group] = await db.insert(s.staffGroup).values({ name, slug, description: '' }).returning();
 		await syncGroupPermissions(group.id, permissions);
 		await recordAdminAudit({
@@ -99,6 +106,7 @@ export const actions: Actions = {
 		const [group] = await db.select().from(s.staffGroup).where(eq(s.staffGroup.id, groupId));
 		if (!group) return fail(404, { message: 'Group not found' });
 		if (group.isSystem) return fail(403, { message: 'System groups cannot be edited' });
+		if (await groupUpdateMixesMembers(groupId, permissions)) return fail(400, { message: MIXED_JOB_MESSAGE });
 		await syncGroupPermissions(groupId, permissions);
 		await recordAdminAudit({
 			actorUserId: event.locals.user?.id,

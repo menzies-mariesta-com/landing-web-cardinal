@@ -3,7 +3,13 @@ import {
 	ALL_ADMIN_PERMISSIONS,
 	ADMIN_NAV_PERMISSIONS,
 	ADMIN_PERMISSION_MATRIX,
-	parseAdminPermission
+	PLATFORM_ADMIN_PERMISSIONS,
+	SELLER_OPERATE_PERMISSIONS,
+	SELLER_PERMISSIONS,
+	TEAM_MANAGE_PERMISSIONS,
+	panelJob,
+	parseAdminPermission,
+	permissionsMixJobs
 } from './admin-permissions.ts';
 import type { AdminPermission } from './admin-permissions.ts';
 
@@ -49,5 +55,39 @@ describe('admin permission registry', () => {
 		for (const s of sensitive) {
 			expect(parseAdminPermission(s)).not.toBeNull();
 		}
+	});
+
+	it('gives admins every view and no catalog operate action', () => {
+		for (const permission of ALL_ADMIN_PERMISSIONS) {
+			if (permission.endsWith(':view')) {
+				expect(PLATFORM_ADMIN_PERMISSIONS).toContain(permission);
+			}
+		}
+		for (const permission of SELLER_OPERATE_PERMISSIONS) {
+			expect(PLATFORM_ADMIN_PERMISSIONS).not.toContain(permission);
+		}
+		for (const permission of TEAM_MANAGE_PERMISSIONS) {
+			expect(PLATFORM_ADMIN_PERMISSIONS).toContain(permission);
+		}
+		expect(PLATFORM_ADMIN_PERMISSIONS).toContain('settings:save');
+	});
+
+	it('gives sellers operate actions and no team permission', () => {
+		for (const permission of SELLER_OPERATE_PERMISSIONS) {
+			expect(SELLER_PERMISSIONS).toContain(permission);
+		}
+		for (const permission of SELLER_PERMISSIONS) {
+			expect(permission.startsWith('team:')).toBe(false);
+			expect(permission.startsWith('settings:')).toBe(false);
+			expect(permission.startsWith('audit:')).toBe(false);
+		}
+	});
+
+	it('rejects a permission list that both manages sellers and operates the catalog', () => {
+		expect(permissionsMixJobs(PLATFORM_ADMIN_PERMISSIONS)).toBe(false);
+		expect(permissionsMixJobs(SELLER_PERMISSIONS)).toBe(false);
+		expect(permissionsMixJobs([...PLATFORM_ADMIN_PERMISSIONS, ...SELLER_PERMISSIONS])).toBe(true);
+		expect(panelJob(PLATFORM_ADMIN_PERMISSIONS)).toBe('admin');
+		expect(panelJob(SELLER_PERMISSIONS)).toBe('seller');
 	});
 });

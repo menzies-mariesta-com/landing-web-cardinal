@@ -35,6 +35,100 @@ export const ALL_ADMIN_PERMISSIONS: AdminPermission[] = Object.entries(ADMIN_PER
 );
 
 export const OWNER_GROUP_SLUG = 'store-owners';
+export const SELLER_GROUP_SLUG = 'sellers';
+
+export const ADMIN_GROUP_NAME = 'Admins';
+export const ADMIN_GROUP_DESCRIPTION =
+	'Oversee the catalog and manage sellers. Cannot change products, stock, or orders.';
+export const SELLER_GROUP_NAME = 'Sellers';
+export const SELLER_GROUP_DESCRIPTION =
+	'Change products, stock, orders, and promotions. Cannot manage sellers.';
+
+export const MIXED_JOB_MESSAGE =
+	'Admins manage sellers. Sellers operate the catalog. One set of permissions cannot do both.';
+
+/** Team actions that manage people. Viewing the team page is not one of these. */
+export const TEAM_MANAGE_PERMISSIONS = [
+	'team:invite',
+	'team:manage_groups',
+	'team:manage_members'
+] as const satisfies readonly AdminPermission[];
+
+/** Catalog mutations. Admins do not receive these. */
+export const SELLER_OPERATE_PERMISSIONS = [
+	'products:create',
+	'products:adjust_stock',
+	'products:print_labels',
+	'categories:save',
+	'orders:confirm_payment',
+	'orders:ship',
+	'orders:cancel',
+	'orders:transition',
+	'orders:print_receipt',
+	'orders:print_invoice',
+	'orders:print_fulfillment',
+	'returns:approve',
+	'returns:reject',
+	'reviews:approve',
+	'reviews:reject',
+	'reviews:reply',
+	'promos:create',
+	'import:run',
+	'import:manage_keys',
+	'featured:save'
+] as const satisfies readonly AdminPermission[];
+
+const SELLER_VIEW_PERMISSIONS = [
+	'dashboard:view',
+	'products:view',
+	'categories:view',
+	'orders:view',
+	'returns:view',
+	'reviews:view',
+	'promos:view',
+	'import:view',
+	'featured:view'
+] as const satisfies readonly AdminPermission[];
+
+export const PLATFORM_ADMIN_PERMISSIONS: AdminPermission[] = [
+	...ALL_ADMIN_PERMISSIONS.filter((p) => p.endsWith(':view')),
+	...TEAM_MANAGE_PERMISSIONS,
+	'settings:save'
+];
+
+export const SELLER_PERMISSIONS: AdminPermission[] = [
+	...SELLER_VIEW_PERMISSIONS,
+	...SELLER_OPERATE_PERMISSIONS
+];
+
+const teamManageSet = new Set<string>(TEAM_MANAGE_PERMISSIONS);
+const sellerOperateSet = new Set<string>(SELLER_OPERATE_PERMISSIONS);
+
+/** True when one permission list both manages sellers and operates the catalog. */
+export function permissionsMixJobs(permissions: Iterable<string>): boolean {
+	let manages = false;
+	let operates = false;
+	for (const permission of permissions) {
+		if (teamManageSet.has(permission)) manages = true;
+		if (sellerOperateSet.has(permission)) operates = true;
+		if (manages && operates) return true;
+	}
+	return false;
+}
+
+/** Seller when the list can change the catalog. Otherwise Admin. */
+export function panelJob(permissions: Iterable<string>): 'admin' | 'seller' {
+	for (const permission of permissions) {
+		if (sellerOperateSet.has(permission)) return 'seller';
+	}
+	return 'admin';
+}
+
+export function groupJobLabel(slug: string): string {
+	if (slug === OWNER_GROUP_SLUG) return 'Admin';
+	if (slug === SELLER_GROUP_SLUG) return 'Seller';
+	return slug;
+}
 
 export function parseAdminPermission(permission: string): { resource: AdminResource; action: string } | null {
 	const i = permission.indexOf(':');

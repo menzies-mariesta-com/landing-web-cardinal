@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { SELLER_GROUP_SLUG } from '#lib/domain/admin-permissions.ts';
 import { requireAdminPermission } from '#lib/server/admin/guards.ts';
 import { dashboardStats, listAllOrders } from '#lib/server/orders/index.ts';
 import { db } from '#lib/server/db/index.ts';
@@ -30,5 +31,17 @@ export const load: PageServerLoad = async (event) => {
 		.from(s.product)
 		.where(eq(s.product.status, 'active'));
 
-	return { stats, recentOrders, lowStock, productCount: Number(productCount ?? 0) };
+	const [sellerRow] = await db
+		.select({ sellerCount: sql<number>`count(distinct ${s.staffGroupMember.userId})::int` })
+		.from(s.staffGroupMember)
+		.innerJoin(s.staffGroup, eq(s.staffGroup.id, s.staffGroupMember.groupId))
+		.where(eq(s.staffGroup.slug, SELLER_GROUP_SLUG));
+
+	return {
+		stats,
+		recentOrders,
+		lowStock,
+		productCount: Number(productCount ?? 0),
+		sellerCount: Number(sellerRow?.sellerCount ?? 0)
+	};
 };

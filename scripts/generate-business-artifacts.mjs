@@ -21,7 +21,7 @@ for (const slug of journeys) {
 		'',
 		`1. Confirm the customer route matches \`${slug}\` (see route hints in \`src/lib/domain/business-journeys.ts\`).`,
 		'2. Check admin audit log for staff actions in the last 24h.',
-		'3. Reproduce in staging with seeded catalog (`npm run db:seed`).',
+		'3. Reproduce in staging with seeded catalog (`pnpm run db:seed`).',
 		'',
 		'## Escalation',
 		'',
@@ -64,7 +64,7 @@ const caps = surfaces.businessCapabilities ?? [];
 const capDoc = [
 	'# Business capabilities — staging verification',
 	'',
-	'Run `npm run verify:business` in CI. In staging, manually spot-check:',
+	'Run `pnpm run verify:business` in CI. In staging, manually spot-check:',
 	'',
 	...caps.map((c) => `- **${c.slug}**: ${c.title}`),
 	''

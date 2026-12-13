@@ -7,8 +7,11 @@
 	import AdminFilterBar from '#lib/components/admin/AdminFilterBar.svelte';
 	import AdminResponsiveTable from '#lib/components/admin/AdminResponsiveTable.svelte';
 	import Price from '#lib/components/ui/Price.svelte';
+	import { panelJob } from '#lib/domain/admin-permissions.ts';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
+
+	const job = $derived(panelJob((page.data.adminPermissions ?? []) as string[]));
 
 	const q = $derived(page.url.searchParams.get('q') ?? '');
 	const recentOrders = $derived(
@@ -30,6 +33,14 @@
 </script>
 
 <AdminFilterBar placeholder="Filter dashboard tables…" />
+
+{#if job === 'admin' && data.sellerCount === 0}
+	<p class="mb-4 text-sm text-ink-muted">
+		No seller is assigned.
+		<a class="text-brand underline" href="/admin/team">Invite a seller</a>
+		to change products, stock, and orders.
+	</p>
+{/if}
 
 <section>
 	<AdminBulkListToolbar
@@ -65,12 +76,16 @@
 		<div class="c-card p-4">
 			<p class="text-xs font-medium tracking-wide text-ink-muted uppercase">Reviews queue</p>
 			<p class="mt-1 text-2xl font-bold text-ink">{data.stats.pendingReviews}</p>
-			<a href="/admin/reviews" class="mt-1 inline-block text-xs text-brand no-underline hover:underline">Moderate</a>
+			<a href="/admin/reviews" class="mt-1 inline-block text-xs text-brand no-underline hover:underline">
+				{job === 'admin' ? 'View reviews' : 'Moderate'}
+			</a>
 		</div>
 		<div class="c-card p-4">
 			<p class="text-xs font-medium tracking-wide text-ink-muted uppercase">Low stock SKUs</p>
 			<p class="mt-1 text-2xl font-bold text-ink">{data.stats.lowStock}</p>
-			<a href="/admin/products" class="mt-1 inline-block text-xs text-brand no-underline hover:underline">Adjust inventory</a>
+			<a href="/admin/products" class="mt-1 inline-block text-xs text-brand no-underline hover:underline">
+				{job === 'admin' ? 'View products' : 'Adjust inventory'}
+			</a>
 		</div>
 	</div>
 </section>

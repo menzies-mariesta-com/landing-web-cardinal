@@ -234,7 +234,7 @@ function esc(s) {
 }
 
 function toYaml(list) {
-	const lines = ['# Cardinal improvement backlog — generated; re-run npm run backlog:regen', ''];
+	const lines = ['# Cardinal improvement backlog — generated; re-run pnpm run backlog:regen', ''];
 	for (const it of list) {
 		lines.push(`- id: ${it.id}`);
 		lines.push(`  title: ${esc(it.title)}`);

@@ -5,7 +5,8 @@
 		adminNavActive,
 		adminNavLinks,
 		adminPageMeta,
-		adminShellHeaderClass
+		adminShellHeaderClass,
+		catalogOversightPath
 	} from '#lib/admin/page-meta.ts';
 	import {
 		adminUxImplementedForPath,
@@ -17,6 +18,7 @@
 	import AdminUxRouteMarkers from '#lib/components/admin/AdminUxRouteMarkers.svelte';
 	import AdminUxShell from '#lib/components/admin/AdminUxShell.svelte';
 	import type { LayoutProps } from './$types';
+	import { panelJob } from '#lib/domain/admin-permissions.ts';
 
 	let { data, children }: LayoutProps = $props();
 
@@ -24,6 +26,7 @@
 	const admImplemented = $derived(adminUxImplementedForPath(page.url.pathname));
 	const localeSampleAt = new Date();
 
+	const job = $derived(panelJob(data.adminPermissions));
 	const navLinks = $derived(
 		adminNavLinks.filter((link) => data.allowedNav.includes(link.href))
 	);
@@ -35,6 +38,12 @@
 			return {
 				title: `Order ${order.orderNumber}`,
 				description: base.description
+			};
+		}
+		if (page.url.pathname === '/admin' && job === 'seller') {
+			return {
+				title: 'Dashboard',
+				description: 'You change products, stock, and orders. Admins manage sellers and can only look.'
 			};
 		}
 		return base;
@@ -51,7 +60,7 @@
 				width="32"
 				height="32"
 			/>
-			<p class="text-sm font-bold text-brand">Admin dashboard</p>
+			<p class="text-sm font-bold text-brand">{job === 'seller' ? 'Seller' : 'Admin'}</p>
 		</div>
 
 		<nav class="flex-1 overflow-y-auto p-3" aria-label="Admin">
@@ -105,6 +114,9 @@
 			</div>
 			{#if meta.description}
 				<p class="mb-6 max-w-3xl text-sm text-ink-muted">{meta.description}</p>
+			{/if}
+			{#if job === 'admin' && catalogOversightPath(page.url.pathname)}
+				<p class="mb-6 text-sm text-ink-muted">View only. Sellers change products, stock, and orders.</p>
 			{/if}
 			<AdminUxShell route={admRoute} implemented={admImplemented}>
 				{@render children()}

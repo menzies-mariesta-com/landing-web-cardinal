@@ -9,7 +9,7 @@ export type AdminPageMeta = {
 const pages: Record<string, AdminPageMeta> = {
 	'/admin': {
 		title: 'Dashboard',
-		description: 'Store pulse, revenue, queues, and recent activity.'
+		description: 'You oversee the store and manage sellers. Sellers change products, stock, and orders.'
 	},
 	'/admin/products': {
 		title: 'Products',
@@ -45,7 +45,7 @@ const pages: Record<string, AdminPageMeta> = {
 	},
 	'/admin/team': {
 		title: 'Team & permissions',
-		description: 'Invite collaborators, groups, per-page access, and the staff matrix.'
+		description: 'Invite admins and sellers. Admins manage people. Sellers change the catalog.'
 	},
 	'/admin/featured': {
 		title: 'Featured collections',
@@ -56,6 +56,21 @@ const pages: Record<string, AdminPageMeta> = {
 		description: 'Staff actions across catalog, orders, settings, and team.'
 	}
 };
+
+const CATALOG_OVERSIGHT_PREFIXES = [
+	'/admin/products',
+	'/admin/categories',
+	'/admin/orders',
+	'/admin/returns',
+	'/admin/reviews',
+	'/admin/promos',
+	'/admin/import',
+	'/admin/featured'
+];
+
+export function catalogOversightPath(pathname: string): boolean {
+	return CATALOG_OVERSIGHT_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
 
 export function adminPageMeta(pathname: string): AdminPageMeta {
 	if (pages[pathname]) return pages[pathname];

@@ -176,17 +176,15 @@ async function main() {
 		}
 	}
 
-	const [staffOwner] = await db
-		.select()
-		.from(schema.staffGroup)
-		.where(eq(schema.staffGroup.slug, 'owners'));
-	if (!staffOwner) {
-		await db.insert(schema.staffGroup).values({
-			slug: 'owners',
-			name: 'Store owners',
-			description: 'Full admin access (seed)',
-			isSystem: 1
-		});
+	const [decoy] = await db.select().from(schema.staffGroup).where(eq(schema.staffGroup.slug, 'owners'));
+	if (decoy) {
+		const members = await db
+			.select({ userId: schema.staffGroupMember.userId })
+			.from(schema.staffGroupMember)
+			.where(eq(schema.staffGroupMember.groupId, decoy.id));
+		if (members.length === 0) {
+			await db.delete(schema.staffGroup).where(eq(schema.staffGroup.id, decoy.id));
+		}
 	}
 
 	let [featured] = await db

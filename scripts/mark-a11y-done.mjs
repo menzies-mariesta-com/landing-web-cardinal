@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Appends verified A11 backlog ids to docs/backlog-done-ids.json for npm run backlog:sync.
+ * Appends verified A11 backlog ids to docs/backlog-done-ids.json for pnpm run backlog:sync.
  * Run after verify-storefront-a11y and Playwright a11y e2e pass.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -60,4 +60,4 @@ for (const it of items) {
 const done = JSON.parse(readFileSync(donePath, 'utf8'));
 const merged = [...new Set([...done, ...eligible])].sort();
 writeFileSync(donePath, `${JSON.stringify(merged, null, 2)}\n`);
-console.log(`Marked ${eligible.size} A11 items done (${merged.length - done.length} new). Run npm run backlog:sync.`);
+console.log(`Marked ${eligible.size} A11 items done (${merged.length - done.length} new). Run pnpm run backlog:sync.`);

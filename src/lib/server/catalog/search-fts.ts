@@ -26,7 +26,7 @@ export async function productFtsAvailable(): Promise<boolean> {
 /** Rebuild tsvector for all products (run after migration). */
 export async function refreshProductSearchIndex(): Promise<void> {
 	if (!(await productFtsAvailable())) {
-		throw new Error('search_tsv column missing; run npm run db:migrate-search first');
+		throw new Error('search_tsv column missing; run pnpm run db:migrate-search first');
 	}
 	await db.execute(sql`
 		UPDATE product

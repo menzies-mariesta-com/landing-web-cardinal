@@ -113,8 +113,8 @@ for (const key of myKeys) {
 }
 
 const unit = spawnSync(
-	'npm',
-	['run', 'test:unit', '--', '--run', 'src/lib/i18n/hreflang.test.ts', 'src/lib/i18n/locale-bcp47.test.ts'],
+	'pnpm',
+	['exec', 'vitest', '--project', 'server', '--run', 'src/lib/i18n/hreflang.test.ts', 'src/lib/i18n/locale-bcp47.test.ts'],
 	{ cwd: root, stdio: 'inherit', shell: true }
 );
 if (unit.status !== 0) failed = true;

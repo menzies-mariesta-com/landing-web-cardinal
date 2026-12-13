@@ -49,11 +49,12 @@ for (const path of storefrontRoutes) {
 }
 
 const unit = spawnSync(
-	'npm',
+	'pnpm',
 	[
-		'run',
-		'test:unit',
-		'--',
+		'exec',
+		'vitest',
+		'--project',
+		'server',
 		'--run',
 		'src/lib/testing/storefront-load-logic.test.ts',
 		'src/lib/testing/storefront-route-contracts.test.ts',
