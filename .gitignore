@@ -47,7 +47,10 @@ project.inlang/cache/
 src/lib/paraglide
 
 # IDE & agent workspaces (not application source)
-.cursor/
+# Spec Kit agent skills are shared team tooling, so keep them tracked.
+.cursor/*
+!.cursor/skills/
+!.cursor/hooks.json
 .claude/
 .vscode/
 

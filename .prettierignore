@@ -7,3 +7,9 @@ bun.lockb
 # Miscellaneous
 /static/
 /drizzle/
+
+# Spec Kit generated artifacts (agent skills, scripts, templates, specs)
+.cursor/
+.grok/
+.specify/
+specs/
