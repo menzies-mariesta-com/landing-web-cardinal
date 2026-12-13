@@ -1,6 +1,11 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 
 export const variables = defineEnvVars({
+	CARDINAL_WORKSPACE: {
+		description: 'Active dev workspace profile: local (home Postgres) or neon.',
+		schema: (value) => value,
+		default: 'neon'
+	},
 	DATABASE_URL: { description: 'The database connection string.' },
 	DATABASE_URL_UNPOOLED: {
 		description: 'Direct Postgres URL for migrations (no pooler).',
@@ -24,11 +29,13 @@ export const variables = defineEnvVars({
 	},
 	NEON_BRANCH_ID: {
 		description: 'Linked Neon branch id (for function URLs).',
-		schema: (value) => value
+		schema: (value) => value,
+		default: ''
 	},
 	NEON_FUNCTION_HOST_SUFFIX: {
 		description: 'Hostname suffix for Neon Functions on this branch.',
-		schema: (value) => value
+		schema: (value) => value,
+		default: ''
 	},
 	ORIGIN: {
 		description: 'The app origin (base URL), e.g. `http://localhost:5173`.'

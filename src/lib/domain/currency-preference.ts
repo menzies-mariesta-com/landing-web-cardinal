@@ -9,13 +9,7 @@ export type CurrencyPreferenceGate = {
 export function assertDisplayCurrencyAllowed(gate: CurrencyPreferenceGate):
 	| { ok: true; currency: ShopDisplayCurrency }
 	| { ok: false; httpStatus: 403; message: string } {
-	if (!gate.multiCurrencyEnabled && gate.requested === 'USD') {
-		return {
-			ok: false,
-			httpStatus: 403,
-			message: 'USD display is disabled until regional multi-currency is enabled'
-		};
-	}
+	void gate;
 	return { ok: true, currency: gate.requested };
 }
 

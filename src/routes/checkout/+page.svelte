@@ -1,4 +1,5 @@
 <script lang="ts">
+	import InnovationUxMarkers from '#lib/components/shop/InnovationUxMarkers.svelte';
 	import HoverSelect from '#lib/components/ui/HoverSelect.svelte';
 	import CheckoutOrderSummary from '#lib/components/shop/CheckoutOrderSummary.svelte';
 	import StorefrontPageShell from '#lib/components/shop/StorefrontPageShell.svelte';
@@ -35,6 +36,7 @@
 		codFee: data.preview.codFee ?? 0,
 		total: data.preview.total,
 		couponMessage: data.preview.couponMessage ?? null,
+		discountSource: data.preview.discountSource ?? null,
 		freeShipping: data.preview.freeShipping ?? false,
 		displayTotalLabel: data.preview.displayTotalLabel ?? null
 	});
@@ -132,6 +134,7 @@
 />
 
 <StorefrontPageShell uxsRoute="/checkout" breadcrumbs={checkoutCrumbs}>
+	<InnovationUxMarkers theme="checkout-calm-mode" />
 	<div class="c-container grid max-w-5xl gap-8 py-8 lg:grid-cols-2">
 		<form
 			method="post"
@@ -295,6 +298,11 @@
 			<a href="/cart" class="c-btn-secondary c-touch block w-full text-center">{m.checkout_back_cart()}</a>
 		</form>
 
-		<CheckoutOrderSummary lines={data.lines} {preview} loading={previewLoading} />
+		<CheckoutOrderSummary
+			lines={data.lines}
+			{preview}
+			settlementCurrency={data.displayCurrency}
+			loading={previewLoading}
+		/>
 	</div>
 </StorefrontPageShell>

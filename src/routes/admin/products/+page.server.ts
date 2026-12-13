@@ -9,8 +9,14 @@ import {
 	adjustInventory,
 	createProduct,
 	removeProductGalleryItem,
-	setProductProfileOrCover
+	setProductProfileOrCover,
+	updateProductPdpContent
 } from '#lib/server/admin/catalog-mutations.ts';
+import {
+	highlightsFromText,
+	productPdpContentSchema,
+	productSpecSectionsSchema
+} from '#lib/domain/product-pdp.ts';
 import { recordAdminAudit } from '#lib/server/admin/audit.ts';
 import { issueProductPreviewToken } from '#lib/server/admin/preview-tokens.ts';
 import { sendLowStockAlertEmailIfEnabled } from '#lib/server/admin/low-stock-alerts.ts';
@@ -19,6 +25,7 @@ import { listCategories } from '#lib/server/catalog/index.ts';
 import type { LineageTag } from '#lib/domain/enums.ts';
 import { requireAdminPermission } from '#lib/server/admin/guards.ts';
 import { parseAdminPriceToCatalogMinor } from '#lib/currency/money.ts';
+import { parseProductPriceCurrency } from '#lib/domain/currency.ts';
 import { getCatalogBaseCurrency } from '#lib/server/currency/catalog-base.ts';
 
 export const load: PageServerLoad = async (event) => {
@@ -44,16 +51,18 @@ export const actions: Actions = {
 		let created: Awaited<ReturnType<typeof createProduct>>;
 		try {
 			const categoryId = Number(fd.get('categoryId'));
+			const catalogBaseCurrency = await getCatalogBaseCurrency();
+			const priceCurrency = parseProductPriceCurrency(
+				String(fd.get('priceCurrency') ?? catalogBaseCurrency)
+			);
 			created = await createProduct({
 				slug: String(fd.get('slug')),
 				title: String(fd.get('title')),
 				description: String(fd.get('description') ?? ''),
 				lineageTag: String(fd.get('lineage')) as LineageTag,
 				sku: String(fd.get('sku')),
-				priceCents: parseAdminPriceToCatalogMinor(
-					String(fd.get('price') ?? ''),
-					await getCatalogBaseCurrency()
-				),
+				priceCurrency,
+				priceCents: parseAdminPriceToCatalogMinor(String(fd.get('price') ?? ''), priceCurrency),
 				stockQty: Number(fd.get('stock') ?? 0),
 				categoryIds: categoryId ? [categoryId] : undefined
 			});
@@ -141,6 +150,47 @@ export const actions: Actions = {
 			detail: { count: items.length }
 		});
 		return { mediaUpdated: true, bulkCount: items.length, items: inserted };
+	},
+	updatePdpContent: async (event) => {
+		await requireAdminPermission(event, 'products:create');
+		const fd = await event.request.formData();
+		const productId = Number(fd.get('productId'));
+		const description = String(fd.get('description') ?? '');
+		let specSections;
+		try {
+			specSections = productSpecSectionsSchema.parse(JSON.parse(String(fd.get('specSectionsJson') ?? '[]')));
+		} catch {
+			return fail(400, { message: 'Invalid spec sections JSON' });
+		}
+		let highlights;
+		try {
+			highlights = highlightsFromText(String(fd.get('highlightsText') ?? ''));
+		} catch {
+			return fail(400, { message: 'Invalid highlights' });
+		}
+		const parsed = productPdpContentSchema.safeParse({
+			highlights,
+			specSections,
+			boxContents: String(fd.get('boxContents') ?? '').trim() || null
+		});
+		if (!parsed.success) {
+			return fail(400, { message: parsed.error.issues[0]?.message ?? 'Invalid PDP content' });
+		}
+		try {
+			await updateProductPdpContent(productId, {
+				...parsed.data,
+				description
+			});
+			await recordAdminAudit({
+				actorUserId: event.locals.user!.id,
+				action: 'update_pdp',
+				resource: 'product',
+				resourceId: productId
+			});
+		} catch (e) {
+			return fail(400, { message: e instanceof Error ? e.message : 'Failed' });
+		}
+		return { pdpUpdated: true, productId };
 	},
 	createPreviewLink: async (event) => {
 		await requireAdminPermission(event, 'products:view');

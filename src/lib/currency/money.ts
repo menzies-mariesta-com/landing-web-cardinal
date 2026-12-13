@@ -151,6 +151,32 @@ export function parseAdminPriceToCatalogMinor(
 	return Math.round(n * 100);
 }
 
+/** Convert catalog-base minor units to minor units in the shopper settlement currency. */
+export function catalogMinorToSettlementMinor(
+	minor: number,
+	lineCatalogBase: CatalogBaseCurrency,
+	settlement: ShopDisplayCurrency,
+	usdToMmk: number
+): number {
+	if (lineCatalogBase === settlement) return minor;
+	const usdCents = catalogMinorToUsdCents(minor, lineCatalogBase, usdToMmk);
+	if (settlement === 'USD') return usdCents;
+	return usdCentsToKyats(usdCents, usdToMmk);
+}
+
+export function sumCatalogLinesInSettlementMinor(
+	lines: { minor: number; qty: number; lineCatalogBase: CatalogBaseCurrency }[],
+	settlement: ShopDisplayCurrency,
+	usdToMmk: number
+): number {
+	return lines.reduce(
+		(sum, line) =>
+			sum +
+			catalogMinorToSettlementMinor(line.minor * line.qty, line.lineCatalogBase, settlement, usdToMmk),
+		0
+	);
+}
+
 /** Opposite display currency for secondary checkout labels. */
 export function alternateShopDisplayCurrency(
 	catalogBase: CatalogBaseCurrency

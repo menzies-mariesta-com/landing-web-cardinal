@@ -10,6 +10,14 @@ const surfaces = JSON.parse(readFileSync(join(root, 'scripts/backlog-surfaces.js
 
 const routeChecks = a11y.routeChecks.map((c) => c.slug);
 const globalSurfaces = a11y.globalStaticSurfaces ?? [];
+const a11yRouteKeys = JSON.parse(
+	readFileSync(join(root, 'scripts/checklists/a11y-wcag.json'), 'utf8')
+).routeKeys ?? ['storefrontRoutes'];
+const allA11yRoutes = [
+	...new Set(
+		a11yRouteKeys.flatMap((key) => (surfaces[key] ?? []).map((r) => (typeof r === 'string' ? r : r.path)))
+	)
+];
 const storefrontRoutes = surfaces.storefrontRoutes.map((r) => r.path);
 
 function walk(dir, out = []) {
@@ -25,6 +33,10 @@ const files = [
 	...walk(join(root, 'src/lib/a11y')),
 	...walk(join(root, 'src/lib/components/shop')),
 	...walk(join(root, 'src/lib/components/ui')),
+	...walk(join(root, 'src/lib/components/account')),
+	...walk(join(root, 'src/lib/components/auth')),
+	...walk(join(root, 'src/lib/components/admin')),
+	...walk(join(root, 'src/lib/components/a11y')),
 	...walk(join(root, 'src/routes')),
 	join(root, 'e2e/storefront-a11y-smoke.e2e.ts'),
 	join(root, 'e2e/storefront-a11y-global.e2e.ts'),
@@ -50,18 +62,25 @@ if (!hasGlobalBeacons) {
 	failed = true;
 }
 
-for (const path of storefrontRoutes) {
+for (const path of allA11yRoutes) {
 	if (path === '/') {
-		if (!corpus.includes('data-a11y-route={route}') && !corpus.includes('data-a11y-route={uxsRoute}')) {
+		if (
+			!corpus.includes('data-a11y-route={route}') &&
+			!corpus.includes('data-a11y-route={uxsRoute}')
+		) {
 			console.error('Missing a11y route beacon wiring for /');
 			failed = true;
 		}
 		continue;
 	}
-	if (
-		!corpus.includes(`data-a11y-route="${path}"`) &&
-		!corpus.includes('data-a11y-route={uxsRoute}')
-	) {
+	const listedInRegistry =
+		corpus.includes(`'${path}'`) || corpus.includes(`"${path}"`);
+	const wiredBeacon =
+		corpus.includes(`data-a11y-route="${path}"`) ||
+		corpus.includes('data-a11y-route={uxsRoute}') ||
+		corpus.includes('data-a11y-route={a11yRoute}') ||
+		corpus.includes('data-a11y-route={route}');
+	if (!listedInRegistry || !wiredBeacon || !corpus.includes('A11yRouteShell')) {
 		console.error(`Missing a11y route beacon: ${path}`);
 		failed = true;
 	}

@@ -1,3 +1,7 @@
+import { ENV_DIR, loadWorkspaceEnv } from './scripts/workspace-env.mjs';
+
+loadWorkspaceEnv();
+
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import { link_check } from '@mdsvex/plugin-link-check';
@@ -26,6 +30,8 @@ import adapter from '@sveltejs/adapter-netlify';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
+	// Workspace env lives in env/{shared,local,neon}.env — not Vite's default root `.env`.
+	envDir: ENV_DIR,
 	plugins: [
 		svelteDevtools(),
 		mdsvex({

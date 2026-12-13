@@ -1,12 +1,38 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { handleStripeCheckoutCompleted } from '#lib/server/payments/stripe-gateway.ts';
+import { activateSubscriptionFromStripeCheckout } from '#lib/server/payments/membership-stripe.ts';
+import { activateSellerPlanFromStripeCheckout } from '#lib/server/payments/partnership-stripe.ts';
+import { recordMembershipEvent } from '#lib/server/membership/index.ts';
+import { beginStripeWebhookEvent } from '#lib/server/security/stripe-webhook-events.ts';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import {
 	assertRouteSecurityPrelude,
 	safeApiFailure,
 	withApiSecurityHeaders
 } from '#lib/server/http/route-security-boundary.ts';
+
+type CheckoutSessionPayload = {
+	id: string;
+	mode?: string;
+	metadata?: Record<string, string> & { order_id?: string };
+	payment_status?: string;
+	customer?: string;
+	subscription?: string;
+};
+
+function subscriptionCheckoutPaid(session: CheckoutSessionPayload): boolean {
+	return !session.payment_status || session.payment_status === 'paid';
+}
+
+async function activatePaidSubscriptionCheckout(session: CheckoutSessionPayload) {
+	if (session.mode !== 'subscription' || !subscriptionCheckoutPaid(session)) return;
+	if (session.metadata?.kind === 'seller_plan') {
+		await activateSellerPlanFromStripeCheckout(session);
+		return;
+	}
+	await activateSubscriptionFromStripeCheckout(session);
+}
 
 export const POST: RequestHandler = async (event) => {
 	try {
@@ -41,14 +67,41 @@ export const POST: RequestHandler = async (event) => {
 			throw error(400, 'Invalid JSON');
 		}
 
-		if (payload.type === 'checkout.session.completed' && payload.data?.object) {
-			await handleStripeCheckoutCompleted(
-				payload.data.object as {
-					id: string;
-					metadata?: { order_id?: string };
-					payment_status?: string;
+		const stripeEventId = (payload as { id?: string }).id ?? `${payload.type ?? 'unknown'}-${timestamp}`;
+		const gate = await beginStripeWebhookEvent({
+			externalEventId: stripeEventId,
+			kind: payload.type ?? 'unknown',
+			rawBody: raw,
+			organizationId: null
+		});
+
+		const session =
+			payload.type === 'checkout.session.completed' && payload.data?.object
+				? (payload.data.object as CheckoutSessionPayload)
+				: null;
+
+		if (gate.duplicate) {
+			if (session?.mode === 'subscription') {
+				await activatePaidSubscriptionCheckout(session);
+			}
+			return withApiSecurityHeaders(json({ received: true, duplicate: true }), 'api.stripe.webhook');
+		}
+
+		if (session) {
+			if (session.mode === 'subscription') {
+				if (subscriptionCheckoutPaid(session) && session.metadata?.kind !== 'seller_plan') {
+					await recordMembershipEvent(stripeEventId, payload.type ?? 'checkout.session.completed', {
+						sessionId: session.id
+					});
 				}
-			);
+				await activatePaidSubscriptionCheckout(session);
+			} else {
+				await handleStripeCheckoutCompleted({
+					id: session.id,
+					metadata: session.metadata,
+					payment_status: session.payment_status
+				});
+			}
 		}
 		return withApiSecurityHeaders(json({ received: true }), 'api.stripe.webhook');
 	} catch (e) {

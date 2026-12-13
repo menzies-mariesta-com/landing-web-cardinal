@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { neon } from '@neondatabase/serverless';
+import { sql } from 'drizzle-orm';
+import { createDrizzle } from '../src/lib/server/db/create-client.ts';
 
 const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
 if (!url) {
@@ -7,7 +8,7 @@ if (!url) {
 	process.exit(1);
 }
 
-const sql = neon(url);
+const db = createDrizzle(url);
 const file = new URL('../drizzle/0001_product_search_fts.sql', import.meta.url);
 const script = readFileSync(file, 'utf8').replace(/--[^\n]*\n/g, '\n');
 
@@ -44,6 +45,6 @@ function splitSqlStatements(source: string): string[] {
 }
 
 for (const stmt of splitSqlStatements(script)) {
-	await sql.query(`${stmt};`, []);
+	await db.execute(sql.raw(`${stmt};`));
 }
 console.log('Applied product full-text search migration');

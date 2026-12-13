@@ -1,5 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROUTE_SECURITY_PROFILES } from './route-security-registry.ts';
+
+const surfaces = JSON.parse(
+	readFileSync(join(import.meta.dirname, '../../../../scripts/backlog-surfaces.json'), 'utf8')
+);
 import { rateLimit } from '#lib/server/rate-limit.ts';
 import { buildContentSecurityPolicy } from './csp.ts';
 import { applySecurityHeaders } from './security-headers.ts';
@@ -23,6 +29,13 @@ describe('ROUTE_SECURITY_PROFILES', () => {
 	it('assigns rate limits to all registered routes', () => {
 		for (const profile of Object.values(ROUTE_SECURITY_PROFILES)) {
 			expect(profile.rateLimit?.limit).toBeGreaterThan(0);
+		}
+	});
+
+	it('covers backlog apiRoutes paths', () => {
+		const paths = new Set(Object.values(ROUTE_SECURITY_PROFILES).map((p) => p.path));
+		for (const row of surfaces.apiRoutes ?? []) {
+			expect(paths.has(row.path)).toBe(true);
 		}
 	});
 });

@@ -2,8 +2,30 @@ import { db } from '#lib/server/db/index.ts';
 import * as s from '#lib/server/db/schema';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { ReviewStatus } from '#lib/domain/enums.ts';
+import { emptyRatingHistogram, type ProductRatingHistogram } from '#lib/domain/product-pdp.ts';
 
 const MAX_REVIEW_IMAGES = 5;
+
+export async function productRatingHistogram(
+	productId: number,
+	status: ReviewStatus = 'approved'
+): Promise<ProductRatingHistogram> {
+	const rows = await db
+		.select({
+			rating: s.review.rating,
+			count: sql<number>`count(*)::int`
+		})
+		.from(s.review)
+		.where(and(eq(s.review.productId, productId), eq(s.review.status, status)))
+		.groupBy(s.review.rating);
+
+	const histogram = emptyRatingHistogram();
+	for (const row of rows) {
+		const star = row.rating as 1 | 2 | 3 | 4 | 5;
+		if (star >= 1 && star <= 5) histogram[star] = row.count;
+	}
+	return histogram;
+}
 
 export async function listProductReviews(productId: number, status: ReviewStatus = 'approved', minRating?: number) {
 	const conditions = [eq(s.review.productId, productId), eq(s.review.status, status)];
@@ -87,6 +109,16 @@ export async function refreshProductRating(productId: number) {
 		.update(s.product)
 		.set({ avgRating: avg, reviewCount: count })
 		.where(eq(s.product.id, productId));
+
+	const [product] = await db
+		.select({ organizationId: s.product.organizationId })
+		.from(s.product)
+		.where(eq(s.product.id, productId))
+		.limit(1);
+	if (product) {
+		const { refreshOrganizationRating } = await import('#lib/server/organization/index.ts');
+		await refreshOrganizationRating(product.organizationId);
+	}
 }
 
 export async function refreshAllProductRatings() {

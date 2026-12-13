@@ -52,8 +52,6 @@
 			user={data.user}
 			isAdmin={data.isAdmin}
 			displayCurrency={data.displayCurrency}
-			catalogBaseCurrency={data.catalogBaseCurrency}
-			multiCurrencyEnabled={data.multiCurrencyEnabled}
 			categoryTree={data.categoryTree}
 		/>
 		<CookieConsent consent={data.cookieConsent} />

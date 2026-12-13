@@ -13,15 +13,21 @@ import {
 	asc
 } from 'drizzle-orm';
 import type { LineageTag } from '#lib/domain/enums.ts';
+import { collectCategoryScopeIds } from '#lib/domain/category-tree.ts';
 
 export type ProductListParams = {
 	lineage?: LineageTag;
 	categorySlug?: string;
-	minPriceCents?: number;
-	maxPriceCents?: number;
+	/** When set with categorySlug, include products in descendant categories. */
+	categoryIncludeDescendants?: boolean;
+	/** Inclusive USD-cent pivot for mixed product price currencies. */
+	minPriceUsdCents?: number;
+	maxPriceUsdCents?: number;
+	usdToMmk?: number;
 	minRating?: number;
 	q?: string;
 	sort?: 'newest' | 'price_asc' | 'price_desc' | 'rating';
+	organizationSlug?: string;
 	page?: number;
 	pageSize?: number;
 };
@@ -45,7 +51,19 @@ export async function listProducts(params: ProductListParams) {
 	const pageSize = params.pageSize ?? 24;
 	const offset = (page - 1) * pageSize;
 
-	const conditions = [eq(s.product.status, 'active')];
+	const conditions = [
+		eq(s.product.status, 'active'),
+		sql`${s.product.organizationId} in (select id from organization where status = 'active')`
+	];
+	if (params.organizationSlug) {
+		const [org] = await db
+			.select({ id: s.organization.id })
+			.from(s.organization)
+			.where(eq(s.organization.slug, params.organizationSlug))
+			.limit(1);
+		if (org) conditions.push(eq(s.product.organizationId, org.id));
+		else conditions.push(sql`1 = 0`);
+	}
 	if (params.lineage) conditions.push(eq(s.product.lineageTag, params.lineage));
 	if (params.minRating) conditions.push(gte(s.product.avgRating, params.minRating));
 	if (params.q) {
@@ -71,28 +89,43 @@ export async function listProducts(params: ProductListParams) {
 		const cat = await getCategoryBySlug(params.categorySlug);
 		if (cat) {
 			categoryId = cat.id;
-			conditions.push(
-				sql`${s.product.id} in (select product_id from product_category where category_id = ${cat.id})`
-			);
+			const categoryIds = params.categoryIncludeDescendants
+				? collectCategoryScopeIds(cat.id, await listCategories())
+				: [cat.id];
+			if (categoryIds.length === 1) {
+				conditions.push(
+					sql`${s.product.id} in (select product_id from product_category where category_id = ${cat.id})`
+				);
+			} else {
+				conditions.push(
+					sql`${s.product.id} in (select product_id from product_category where category_id in (${sql.join(
+						categoryIds.map((id) => sql`${id}`),
+						sql`, `
+					)}))`
+				);
+			}
 		}
 	}
 
-	const minP = params.minPriceCents;
-	const maxP = params.maxPriceCents;
-	if (minP !== undefined || maxP !== undefined) {
-		const priceConds = [];
-		if (minP !== undefined) priceConds.push(gte(s.productVariant.priceCents, minP));
-		if (maxP !== undefined) priceConds.push(lte(s.productVariant.priceCents, maxP));
-		conditions.push(
-			sql`${s.product.id} in (select product_id from product_variant where ${and(...priceConds)})`
-		);
+	const rate = params.usdToMmk ?? 2100;
+	const minUsdPivot = sql`(select min(
+		case when p.price_currency = 'USD' then pv.price_cents
+		else round((pv.price_cents::numeric / ${rate}) * 100)::int
+		end
+	) from product_variant pv inner join product p on p.id = pv.product_id where p.id = ${s.product.id})`;
+
+	if (params.minPriceUsdCents !== undefined) {
+		conditions.push(sql`${minUsdPivot} >= ${params.minPriceUsdCents}`);
+	}
+	if (params.maxPriceUsdCents !== undefined) {
+		conditions.push(sql`${minUsdPivot} <= ${params.maxPriceUsdCents}`);
 	}
 
 	const orderBy =
 		params.sort === 'price_asc'
-			? sql`(select min(price_cents) from product_variant pv where pv.product_id = ${s.product.id}) asc`
+			? sql`${minUsdPivot} asc`
 			: params.sort === 'price_desc'
-				? sql`(select min(price_cents) from product_variant pv where pv.product_id = ${s.product.id}) desc`
+				? sql`${minUsdPivot} desc`
 				: params.sort === 'rating'
 					? desc(s.product.avgRating)
 					: desc(s.product.createdAt);
@@ -148,7 +181,19 @@ export async function getProductBySlug(slug: string) {
 		.innerJoin(s.category, eq(s.productCategory.categoryId, s.category.id))
 		.where(eq(s.productCategory.productId, product.id));
 
-	return { product, variants, images, categories: categories.map((c) => c.category) };
+	const [seller] = await db
+		.select()
+		.from(s.organization)
+		.where(eq(s.organization.id, product.organizationId))
+		.limit(1);
+
+	return {
+		product,
+		variants,
+		images,
+		categories: categories.map((c) => c.category),
+		organization: seller ?? null
+	};
 }
 
 export async function searchAutocomplete(q: string, limit = 8) {
@@ -160,18 +205,34 @@ export async function searchAutocomplete(q: string, limit = 8) {
 		.limit(limit);
 }
 
-export async function catalogPriceBoundsCents(): Promise<{ min: number; max: number }> {
-	const [row] = await db
+export async function catalogPriceBoundsForDisplay(
+	display: import('#lib/domain/currency.ts').ShopDisplayCurrency,
+	usdToMmk: number
+): Promise<{ min: number; max: number }> {
+	const { catalogMinorToSettlementMinor } = await import('#lib/currency/money.ts');
+	const { parseProductPriceCurrency } = await import('#lib/domain/currency.ts');
+	const rows = await db
 		.select({
-			min: sql<number>`coalesce(min(${s.productVariant.priceCents}), 0)`,
-			max: sql<number>`coalesce(max(${s.productVariant.priceCents}), 0)`
+			priceCents: s.productVariant.priceCents,
+			priceCurrency: s.product.priceCurrency
 		})
 		.from(s.productVariant)
 		.innerJoin(s.product, eq(s.product.id, s.productVariant.productId))
 		.where(eq(s.product.status, 'active'));
-	const min = Number(row?.min ?? 0);
-	const max = Number(row?.max ?? 0);
-	return { min, max: Math.max(min, max) };
+	if (rows.length === 0) return { min: 0, max: 0 };
+	let min = Number.POSITIVE_INFINITY;
+	let max = 0;
+	for (const row of rows) {
+		const settlement = catalogMinorToSettlementMinor(
+			row.priceCents,
+			parseProductPriceCurrency(row.priceCurrency),
+			display,
+			usdToMmk
+		);
+		min = Math.min(min, settlement);
+		max = Math.max(max, settlement);
+	}
+	return { min: Math.floor(min), max: Math.ceil(max) };
 }
 
 export async function relatedProducts(productId: number, lineage: LineageTag, limit = 4) {

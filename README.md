@@ -17,17 +17,56 @@ Cardinal is a full-featured ecommerce storefront and admin console built with **
 ## Prerequisites
 
 - **Node.js 22** (matches Netlify CI)
-- A **Neon** project with pooled and direct connection strings
-- Optional: object storage credentials, transactional email API key, OAuth client IDs (see `.env.example`)
+- **Office (Neon):** a Neon project with pooled and direct connection strings
+- **Home (local):** Postgres + S3-compatible storage (optional [Docker Compose](docker-compose.workspace.yml) stack)
+- Optional: transactional email API key, OAuth client IDs (see `env/*.env.example`)
 
-## Getting started
+## Workspaces (local vs Neon)
+
+Development uses two **profiles** so you can work at home without reaching Neon (e.g. when home Wi‑Fi blocks Neon). Switch manually before `dev` / DB commands:
+
+| Workspace | When | Database | Object storage |
+|-----------|------|----------|----------------|
+| `local` | Home | Your Postgres (see compose file) | MinIO (compose) or your S3 endpoint |
+| `neon` | Office | Neon Postgres | Neon Object Storage |
+
+**Setup once:**
 
 ```sh
 npm install
-cp .env.example .env
+cp env/shared.env.example env/shared.env
+cp env/local.env.example env/local.env
+cp env/neon.env.example env/neon.env
+# Edit env/neon.env with values from `neon env pull` when at the office
 ```
 
-Fill in `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `ORIGIN`, and `BETTER_AUTH_SECRET` at minimum. Then sync the schema and seed demo catalog data:
+**Local infra (optional):**
+
+```sh
+npm run workspace:local
+docker compose -f docker-compose.workspace.yml up -d
+# MinIO creates the `uploads` bucket via the minio-init service
+# Systemd / standalone MinIO: create bucket `uploads` once (the app never calls CreateBucket).
+npm run db:push
+npm run db:seed
+npm run dev
+```
+
+**Neon (office):**
+
+```sh
+npm run workspace:neon
+npm run workspace:status   # confirms which env files load
+npm run db:push
+npm run db:seed
+npm run dev
+```
+
+Shortcuts: `npm run dev:local` and `npm run dev:neon` set the pin and start Vite. The active profile is stored in `.cardinal-workspace` (gitignored).
+
+## Getting started
+
+After workspace env files exist (see above), sync schema and seed:
 
 ```sh
 npm run db:push
@@ -41,7 +80,10 @@ Open the dev server URL (default `http://localhost:5173`). Paraglide messages ar
 
 | Command | Purpose |
 |---------|---------|
-| `npm run dev` | Local development server |
+| `npm run workspace:local` / `workspace:neon` | Pin home or office profile |
+| `npm run workspace:status` | Show active workspace and env files |
+| `npm run dev` | Dev server (uses pinned workspace env) |
+| `npm run dev:local` / `dev:neon` | Pin + dev server |
 | `npm run build` | Production build |
 | `npm run preview` | Preview the production build |
 | `npm run check` | Typecheck with `svelte-check` |
@@ -57,14 +99,13 @@ Open the dev server URL (default `http://localhost:5173`). Paraglide messages ar
 
 ## Environment variables
 
-`.env.example` lists every variable with short comments. Required for local work:
+Variables live under `env/`:
 
-- `DATABASE_URL` — pooled Postgres URL for the app
-- `DATABASE_URL_UNPOOLED` — direct URL for Drizzle Kit
-- `ORIGIN` — public site URL (auth callbacks)
-- `BETTER_AUTH_SECRET` — signing secret (use a strong value in production)
+- `env/shared.env` — `ORIGIN`, `BETTER_AUTH_SECRET`, OAuth, email, Stripe (both profiles)
+- `env/local.env` — Postgres URLs, MinIO `S3_*` (home)
+- `env/neon.env` — Neon Postgres, Neon storage, `NEON_*` function hosts (office)
 
-Object storage (`S3_*`), email (`TRANSACTIONAL_EMAIL_*`), and OAuth keys are optional until you need uploads, mail, or social login.
+Templates: `env/*.env.example`. Root `.env.example` points here; legacy root `.env` is not required. If you still have a root `.env` with `S3_*` from Neon, remove those keys or delete the file — `npm run workspace:status` warns when they disagree with `env/local.env` (MinIO).
 
 ## Project layout
 

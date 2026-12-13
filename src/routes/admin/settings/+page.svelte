@@ -39,11 +39,11 @@
 		<section class="c-card space-y-4 p-5">
 			<h2 class="text-sm font-bold text-ink">Currency exchange</h2>
 			<p class="text-xs text-ink-muted">
-				Product prices are entered in the <strong class="text-ink">catalog base currency</strong> below. Shoppers who pick the
-				other display currency see amounts converted using this rate.
+				Default currency for <strong class="text-ink">new products</strong> in admin (each product can still be USD or MMK).
+				Shoppers always use the navbar USD/MMK toggle; amounts convert with this rate.
 			</p>
 			<fieldset class="space-y-2">
-				<legend class="text-xs font-medium text-ink-muted">Catalog base currency</legend>
+				<legend class="text-xs font-medium text-ink-muted">Default price currency (new products)</legend>
 				<div class="flex flex-wrap gap-4 text-sm">
 					<label class="flex items-center gap-2">
 						<input
@@ -98,7 +98,7 @@
 					class="rounded border-border text-brand focus:ring-brand"
 					checked={data.settings.feature_multi_currency === '1'}
 				/>
-				Allow shoppers to switch USD / MMK display
+				Legacy multi-currency flag (navbar toggle is always on; safe to leave unchecked)
 			</label>
 			<label class="flex items-center gap-2 text-sm">
 				<input
@@ -134,7 +134,7 @@
 		<section class="c-card space-y-4 p-5">
 			<h2 class="text-sm font-bold text-ink">Homepage merchandising (JSON)</h2>
 			<p class="text-xs text-ink-muted">
-				Section visibility, titles, empty-state copy, hero A/B overrides, and editorial video placeholder note.
+				Section visibility, titles, empty-state copy, hero A/B overrides, and editorial video toggle (<code class="rounded bg-surface-muted px-1">editorial-video</code>).
 				Featured product picks are still curated under <a class="text-brand" href="/admin/featured">Featured collections</a>.
 			</p>
 			<textarea
@@ -145,7 +145,12 @@
 				>{data.settings.home_merch_json ?? ''}</textarea
 			>
 			<p class="text-xs text-ink-muted">
-				Editorial or hero video is not rendered yet — set <code class="rounded bg-surface-muted px-1">editorialVideoNote</code>
+				When <code class="rounded bg-surface-muted px-1">sections.editorial-video.enabled</code> is true (default), home uses
+				the 21:9 cinematic hero at <code class="rounded bg-surface-muted px-1">static/media/hero/cardinal-editorial.mp4</code>
+				(untouched source:
+				<code class="rounded bg-surface-muted px-1">cardinal-editorial.original.mp4</code>).
+				Set <code class="rounded bg-surface-muted px-1">enabled: false</code> for the legacy text hero. Optional
+				<code class="rounded bg-surface-muted px-1">editorialVideoNote</code>
 				for storefront placeholder text until video ships.
 			</p>
 		</section>

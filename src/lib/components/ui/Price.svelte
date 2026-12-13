@@ -7,10 +7,20 @@
 		parseCatalogBaseCurrency,
 		parseShopDisplayCurrency,
 		parseUsdMmkRate,
+		type CatalogBaseCurrency,
 		type ShopDisplayCurrency
 	} from '#lib/domain/currency.ts';
 
-	let { cents, class: className = '' }: { cents: number; class?: string } = $props();
+	let {
+		cents,
+		catalogBase: catalogBaseProp,
+		class: className = ''
+	}: {
+		cents: number;
+		/** When set, `cents` are in this catalog currency (per-product or order currency). */
+		catalogBase?: CatalogBaseCurrency;
+		class?: string;
+	} = $props();
 
 	const display = $derived(
 		parseShopDisplayCurrency((page.data as { displayCurrency?: string }).displayCurrency)
@@ -19,10 +29,11 @@
 		parseUsdMmkRate(String((page.data as { usdToMmk?: number }).usdToMmk ?? DEFAULT_USD_MMK_RATE))
 	);
 	const catalogBase = $derived(
-		parseCatalogBaseCurrency(
-			(page.data as { catalogBaseCurrency?: string }).catalogBaseCurrency ??
-				DEFAULT_CATALOG_BASE_CURRENCY
-		)
+		catalogBaseProp ??
+			parseCatalogBaseCurrency(
+				(page.data as { catalogBaseCurrency?: string }).catalogBaseCurrency ??
+					DEFAULT_CATALOG_BASE_CURRENCY
+			)
 	);
 	const label = $derived(
 		formatCatalogMinor(cents, catalogBase, display as ShopDisplayCurrency, usdToMmk)

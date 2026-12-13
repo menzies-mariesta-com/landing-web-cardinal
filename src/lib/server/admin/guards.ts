@@ -9,6 +9,9 @@ import {
 	permissionSetHas
 } from '#lib/server/admin/permissions.ts';
 import { recordAdminAudit } from '#lib/server/admin/audit.ts';
+import { db } from '#lib/server/db/index.ts';
+import * as schema from '#lib/server/db/schema.ts';
+import { eq } from 'drizzle-orm';
 
 const AUDIT_ON_DENY: ReadonlySet<AdminPermission> = new Set([
 	'settings:save',
@@ -38,6 +41,17 @@ export async function loadAdminPanelContext(event: RequestEvent) {
 	}
 	await ensureOwnerGroup();
 	const userId = event.locals.user!.id;
+	const [userRow] = await db
+		.select({ id: schema.user.id })
+		.from(schema.user)
+		.where(eq(schema.user.id, userId))
+		.limit(1);
+	if (!userRow) {
+		if (event.url.pathname.startsWith('/api/')) {
+			throw error(401, 'Sign in required');
+		}
+		throw redirect(302, `/login?redirect=${encodeURIComponent(event.url.pathname)}`);
+	}
 	let permissions = await getEffectiveAdminPermissions(userId, event.locals.role);
 	if (permissions.size === 0 && event.locals.role === 'admin') {
 		await ensureUserInOwnerGroup(userId);

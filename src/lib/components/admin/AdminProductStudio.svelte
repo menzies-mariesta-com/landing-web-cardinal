@@ -1,4 +1,5 @@
 <script lang="ts">
+	import InnovationUxMarkers from '#lib/components/shop/InnovationUxMarkers.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { submitPageAction } from '#lib/admin/form-action.ts';
 	import AdminSoftUndoButton from '#lib/components/admin/AdminSoftUndoButton.svelte';
@@ -8,12 +9,23 @@
 	import HoverSelect from '#lib/components/ui/HoverSelect.svelte';
 	import { publicUrlForKey } from '#lib/media/urls.ts';
 	import { LINEAGE_NAV } from '#lib/domain/lineage.ts';
+	import {
+		coerceProductHighlights,
+		coerceProductSpecSections,
+		highlightsToText,
+		type ProductSpecRow,
+		type ProductSpecSection
+	} from '#lib/domain/product-pdp.ts';
 	import { toasts } from '#lib/ui/toast.svelte.ts';
 	type ProductRow = {
 		id: number;
 		title: string;
 		slug: string;
 		status: string;
+		description: string | null;
+		highlights: unknown;
+		specSections: unknown;
+		boxContents: string | null;
 		profileImageKey: string | null;
 		coverImageKey: string | null;
 	};
@@ -41,13 +53,20 @@
 		createdProductId?: number | null;
 	} = $props();
 
-	type StudioTab = 'create' | 'media';
+	type StudioTab = 'create' | 'media' | 'pdp';
 	let tab = $state<StudioTab>('create');
+	let pdpDescription = $state('');
+	let pdpHighlightsText = $state('');
+	let pdpBoxContents = $state('');
+	let pdpSpecSections = $state<ProductSpecSection[]>([]);
 	let mediaProductId = $state('');
 	let studioInitialized = $state(false);
 	let createSlugTouched = $state(false);
 	let createTitle = $state('');
 	let createSlug = $state('');
+	let createPriceCurrency = $state<'USD' | 'MMK'>(
+		catalogBaseCurrency === 'MMK' ? 'MMK' : 'USD'
+	);
 	let studioProducts = $state<ProductRow[]>([]);
 	let studioGallery = $state<GalleryRow[]>([]);
 	let hiddenGalleryIds = $state<Set<number>>(new Set());
@@ -59,6 +78,20 @@
 			(g) => g.productId === mediaProductIdNum && !hiddenGalleryIds.has(g.id)
 		)
 	);
+
+	function loadPdpFromProduct(p: ProductRow) {
+		pdpDescription = p.description ?? '';
+		pdpHighlightsText = highlightsToText(coerceProductHighlights(p.highlights));
+		pdpBoxContents = p.boxContents ?? '';
+		pdpSpecSections = coerceProductSpecSections(p.specSections).map((s) => ({
+			title: s.title,
+			rows: s.rows.map((r) => ({ ...r }))
+		}));
+	}
+
+	$effect(() => {
+		if (selectedProduct) loadPdpFromProduct(selectedProduct);
+	});
 
 	$effect(() => {
 		studioProducts = products.map((p) => ({ ...p }));
@@ -89,6 +122,61 @@
 			createSlug = slugify(createTitle);
 		}
 	});
+
+
+	function addSpecSection() {
+		pdpSpecSections = [...pdpSpecSections, { title: 'Specifications', rows: [{ label: '', value: '' }] }];
+	}
+
+	function removeSpecSection(index: number) {
+		pdpSpecSections = pdpSpecSections.filter((_, i) => i !== index);
+	}
+
+	function addSpecRow(sectionIndex: number) {
+		pdpSpecSections = pdpSpecSections.map((section, i) =>
+			i === sectionIndex ? { ...section, rows: [...section.rows, { label: '', value: '' }] } : section
+		);
+	}
+
+	function removeSpecRow(sectionIndex: number, rowIndex: number) {
+		pdpSpecSections = pdpSpecSections.map((section, i) =>
+			i === sectionIndex
+				? { ...section, rows: section.rows.filter((_, ri) => ri !== rowIndex) }
+				: section
+		);
+	}
+
+	function updateSpecSectionTitle(index: number, title: string) {
+		pdpSpecSections = pdpSpecSections.map((s, i) => (i === index ? { ...s, title } : s));
+	}
+
+	function updateSpecRow(
+		sectionIndex: number,
+		rowIndex: number,
+		patch: Partial<ProductSpecRow>
+	) {
+		pdpSpecSections = pdpSpecSections.map((section, si) =>
+			si === sectionIndex
+				? {
+						...section,
+						rows: section.rows.map((row, ri) => (ri === rowIndex ? { ...row, ...patch } : row))
+					}
+				: section
+		);
+	}
+
+	const pdpSpecSectionsJson = $derived(
+		JSON.stringify(
+			pdpSpecSections
+				.map((s) => ({
+					title: s.title.trim(),
+					rows: s.rows
+						.map((r) => ({ label: r.label.trim(), value: r.value.trim() }))
+						.filter((r) => r.label && r.value)
+				}))
+				.filter((s) => s.title && s.rows.length > 0)
+		)
+	);
 
 	function slugify(title: string) {
 		return title
@@ -193,6 +281,7 @@
 	}
 </script>
 
+<InnovationUxMarkers theme="admin-product-studio" />
 <section class="c-card p-5">
 	<header class="flex flex-wrap items-start justify-between gap-3">
 		<div>
@@ -217,6 +306,14 @@
 				onclick={() => (tab = 'media')}
 			>
 				Media
+			</button>
+			<button
+				type="button"
+				class="rounded-md px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-50 {tab === 'pdp' ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}"
+				disabled={studioProducts.length === 0}
+				onclick={() => (tab = 'pdp')}
+			>
+				PDP copy
 			</button>
 		</nav>
 	</header>
@@ -278,15 +375,32 @@
 				<input id="adm-create-sku" class="c-input mt-1 font-mono text-xs" name="sku" placeholder="SKU-001" required />
 			</div>
 			<div>
+				<span class="block text-xs font-medium text-ink-muted">Price currency</span>
+				<div class="mt-1 flex flex-wrap gap-3 text-sm">
+					{#each ['USD', 'MMK'] as code (code)}
+						<label class="flex items-center gap-1.5">
+							<input
+								type="radio"
+								name="priceCurrency"
+								value={code}
+								checked={createPriceCurrency === code}
+								onchange={() => (createPriceCurrency = code as 'USD' | 'MMK')}
+							/>
+							{code}
+						</label>
+					{/each}
+				</div>
+			</div>
+			<div>
 				<label class="block text-xs font-medium text-ink-muted" for="adm-create-price">
-					Price ({catalogBaseCurrency})
+					Price ({createPriceCurrency})
 				</label>
 				<input
 					id="adm-create-price"
 					class="c-input mt-1"
 					name="price"
 					type="number"
-					step={catalogBaseCurrency === 'MMK' ? '1' : '0.01'}
+					step={createPriceCurrency === 'MMK' ? '1' : '0.01'}
 					min="0"
 					placeholder="0"
 					required
@@ -314,6 +428,108 @@
 		<AdminStickySaveBar formId="adm-product-create" label="Create product" />
 	{:else if studioProducts.length === 0}
 		<p class="mt-6 text-sm text-ink-muted">No products yet. Use New product to create one first.</p>
+	{:else if tab === 'pdp'}
+		<div class="mt-6 flex flex-wrap items-end gap-4 border-b border-border pb-4">
+			<label class="min-w-[12rem] flex-1 text-xs font-medium text-ink-muted">
+				Product
+				<HoverSelect
+					class="mt-1 max-w-md"
+					bind:value={mediaProductId}
+					options={studioProducts.map((p) => ({
+						value: String(p.id),
+						label: `${p.title}${p.status === 'draft' ? ' (draft)' : ''}`
+					}))}
+				/>
+			</label>
+		</div>
+		{#if !selectedProduct}
+			<p class="mt-4 text-sm text-ink-muted">Choose a product to edit PDP copy.</p>
+		{:else}
+			<form id="adm-product-pdp" method="post" action="?/updatePdpContent" class="mt-6 space-y-6">
+				<input type="hidden" name="productId" value={selectedProduct.id} />
+				<input type="hidden" name="specSectionsJson" value={pdpSpecSectionsJson} />
+				<div>
+					<label class="block text-xs font-medium text-ink-muted" for="adm-pdp-highlights">
+						Feature bullets (one per line)
+					</label>
+					<textarea
+						id="adm-pdp-highlights"
+						class="c-input mt-1 font-mono text-xs"
+						name="highlightsText"
+						rows="6"
+						placeholder="Active family fun…"
+						bind:value={pdpHighlightsText}
+					></textarea>
+				</div>
+				<div>
+					<label class="block text-xs font-medium text-ink-muted" for="adm-pdp-desc">Product description</label>
+					<textarea
+						id="adm-pdp-desc"
+						class="c-input mt-1"
+						name="description"
+						rows="8"
+						bind:value={pdpDescription}
+					></textarea>
+				</div>
+				<div>
+					<label class="block text-xs font-medium text-ink-muted" for="adm-pdp-box">What&apos;s in the box</label>
+					<textarea
+						id="adm-pdp-box"
+						class="c-input mt-1"
+						name="boxContents"
+						rows="2"
+						bind:value={pdpBoxContents}
+					></textarea>
+				</div>
+				<div class="space-y-4">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<h3 class="text-xs font-bold text-ink">Product information tables</h3>
+						<button type="button" class="c-btn-secondary c-btn-sm" onclick={addSpecSection}>
+							Add section
+						</button>
+					</div>
+					{#each pdpSpecSections as section, si (si)}
+						<article class="c-card space-y-3 p-4">
+							<div class="flex flex-wrap items-center gap-2">
+								<input
+									class="c-input min-w-[12rem] flex-1 text-sm"
+									placeholder="Section title"
+									value={section.title}
+									oninput={(e) => updateSpecSectionTitle(si, e.currentTarget.value)}
+								/>
+								<button type="button" class="c-btn-ghost c-btn-sm" onclick={() => removeSpecSection(si)}>
+									Remove section
+								</button>
+							</div>
+							{#each section.rows as row, ri (ri)}
+								<div class="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+									<input
+										class="c-input text-sm"
+										placeholder="Label"
+										value={row.label}
+										oninput={(e) => updateSpecRow(si, ri, { label: e.currentTarget.value })}
+									/>
+									<input
+										class="c-input text-sm"
+										placeholder="Value"
+										value={row.value}
+										oninput={(e) => updateSpecRow(si, ri, { value: e.currentTarget.value })}
+									/>
+									<button type="button" class="c-btn-ghost c-btn-sm" onclick={() => removeSpecRow(si, ri)}>
+										Remove
+									</button>
+								</div>
+							{/each}
+							<button type="button" class="c-btn-ghost c-btn-sm" onclick={() => addSpecRow(si)}>Add row</button>
+						</article>
+					{:else}
+						<p class="text-xs text-ink-muted">No spec tables yet.</p>
+					{/each}
+				</div>
+				<button type="submit" class="c-btn-primary c-btn-sm">Save PDP copy</button>
+			</form>
+			<AdminStickySaveBar formId="adm-product-pdp" label="Save PDP copy" />
+		{/if}
 	{:else}
 		<div class="mt-6 flex flex-wrap items-end gap-4 border-b border-border pb-4">
 			<label class="min-w-[12rem] flex-1 text-xs font-medium text-ink-muted">

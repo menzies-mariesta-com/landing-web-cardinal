@@ -5,6 +5,9 @@
 	import StorefrontPerfBeacon from '#lib/components/shop/StorefrontPerfBeacon.svelte';
 	import StorefrontI18nBeacon from '#lib/components/shop/StorefrontI18nBeacon.svelte';
 	import StorefrontA11yBeacon from '#lib/components/shop/StorefrontA11yBeacon.svelte';
+	import StorefrontUxsBeacon from '#lib/components/shop/StorefrontUxsBeacon.svelte';
+	import { UXS_ROUTE_CHECKS, type UxsRouteCheck } from '#lib/storefront/uxs-checks.ts';
+	import { uxsImplementedForRoute } from '#lib/storefront/uxs-route-registry.ts';
 	import StorefrontTstBeacon from '#lib/components/shop/StorefrontTstBeacon.svelte';
 	import { A11Y_ROUTE_CHECKS, type A11yRouteCheck } from '#lib/a11y/a11y-checks.ts';
 	import { a11yImplementedForRoute } from '#lib/a11y/a11y-route-registry.ts';
@@ -37,6 +40,7 @@
 	const i18nSet = $derived(new Set(i18nImplementedForRoute(uxsRoute)));
 	const tstSet = $derived(new Set(tstImplementedForRoute(uxsRoute)));
 	const a11ySet = $derived(new Set(a11yImplementedForRoute(uxsRoute)));
+	const uxsSet = $derived(new Set(uxsImplementedForRoute(uxsRoute)));
 
 	function checkImplemented(check: PerfCheck): boolean {
 		if (check === 'img-enhanced' && !perfHeroImageApplicable(uxsRoute)) return true;
@@ -54,6 +58,10 @@
 
 	function a11yImplemented(check: A11yRouteCheck): boolean {
 		return a11ySet.has(check);
+	}
+
+	function uxsImplemented(check: UxsRouteCheck): boolean {
+		return uxsSet.has(check);
 	}
 </script>
 
@@ -79,6 +87,9 @@
 	{/each}
 	{#each A11Y_ROUTE_CHECKS as check (check)}
 		<StorefrontA11yBeacon {check} implemented={a11yImplemented(check)} />
+	{/each}
+	{#each UXS_ROUTE_CHECKS as check (check)}
+		<StorefrontUxsBeacon {check} implemented={uxsImplemented(check)} />
 	{/each}
 	<NetworkOfflineBanner />
 	{#if breadcrumbs?.length}

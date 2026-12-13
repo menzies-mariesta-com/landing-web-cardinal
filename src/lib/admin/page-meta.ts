@@ -54,6 +54,22 @@ const pages: Record<string, AdminPageMeta> = {
 	'/admin/audit': {
 		title: 'Audit log',
 		description: 'Staff actions across catalog, orders, settings, and team.'
+	},
+	'/admin/partnership': {
+		title: 'Partnership program',
+		description: 'Sell page content and seller applications.'
+	},
+	'/admin/membership': {
+		title: 'Plans',
+		description: 'Publish consumer membership and seller plans. Preview on /plan.'
+	},
+	'/admin/organizations': {
+		title: 'Seller organizations',
+		description: 'Marketplace shops, suspension, and platform org.'
+	},
+	'/admin/moderation': {
+		title: 'Listing moderation',
+		description: 'Approve draft products from marketplace sellers.'
 	}
 };
 
@@ -80,7 +96,11 @@ export const adminNavLinks = [
 	{ href: '/admin/import', label: 'Import CSV' },
 	{ href: '/admin/team', label: 'Team' },
 	{ href: '/admin/featured', label: 'Featured' },
-	{ href: '/admin/audit', label: 'Audit log' }
+	{ href: '/admin/audit', label: 'Audit log' },
+	{ href: '/admin/partnership', label: 'Partnership' },
+	{ href: '/admin/membership', label: 'Plans' },
+	{ href: '/admin/organizations', label: 'Organizations' },
+	{ href: '/admin/moderation', label: 'Moderation' }
 ] as const;
 
 export function adminNavActive(pathname: string, href: string): boolean {

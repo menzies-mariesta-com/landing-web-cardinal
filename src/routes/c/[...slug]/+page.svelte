@@ -1,4 +1,5 @@
 <script lang="ts">
+	import InnovationUxMarkers from '#lib/components/shop/InnovationUxMarkers.svelte';
 	import ProductCard from '#lib/components/shop/ProductCard.svelte';
 	import StorefrontEmptyState from '#lib/components/shop/StorefrontEmptyState.svelte';
 	import StorefrontPageShell from '#lib/components/shop/StorefrontPageShell.svelte';
@@ -40,10 +41,25 @@
 />
 
 <StorefrontPageShell uxsRoute="/c/[...slug]" breadcrumbs={categoryCrumbs}>
+	<InnovationUxMarkers theme="category-storytelling" />
 	<div class="c-container space-y-6 py-8">
 		<h1 class="text-2xl font-bold text-ink">{data.category.name}</h1>
 		{#if data.category.description}
 			<p class="max-w-2xl text-ink-muted">{data.category.description}</p>
+		{/if}
+		{#if data.childLines.length}
+			<ul class="flex flex-wrap gap-2" aria-label={m.search_category()}>
+				{#each data.childLines as line (line.slug)}
+					<li>
+						<a
+							class="c-badge min-h-9 inline-flex items-center no-underline hover:border-brand"
+							href={`/c/${line.path}`}
+						>
+							{line.name}
+						</a>
+					</li>
+				{/each}
+			</ul>
 		{/if}
 		{#if data.category.sizeGuide?.trim()}
 			<div class="c-card max-w-2xl space-y-2 p-4 text-sm">
